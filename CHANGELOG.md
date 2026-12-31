@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Move the notch along the top edge: hold the pill, or the top row of the open notch, then drag it left or right. It snaps to the middle, stays where you leave it, and *Move to the Middle* in its right-click menu brings it back. A click on the pill now opens it when you let go.
+- AI agents can live in the notch. An agent such as a voice assistant connects to a local socket; the pill then shows when it listens, thinks or speaks, and the Tray has a card with its buttons. Press *Add* when the Tray offers it, or add it later in the Tray's edit mode. See docs/agents.md for connecting your own.
 - The notch turns light or dark with the rest of the desktop. Turn off "Match light and dark style" in Preferences to keep it dark.
 - The Tray has small shortcut icons under Wi-Fi and Bluetooth: Settings, Files, Terminal, Browser and Calculator. Edit mode also offers Monitor, Editor, Software, Hotspot and Airplane.
 - The Tray tab can be edited. Press the pencil at the bottom, then drag to arrange its buttons and sections, press the minus to remove one, or press a faded one to add it. New buttons to add: Keep Awake, Focus Timer, Record and Settings.

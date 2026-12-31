@@ -32,4 +32,11 @@ eq([cfg({}).trayShortcuts.length, cfg({ trayShortcuts: ['air', 'x', 'files'] }).
 
 eq([cfg({}).nightKept, cfg({ nightKept: { from: 20 } }).nightKept, cfg({ nightKept: { auto: false, from: 20, to: 6, start: 15, begins: 20 } }).nightKept.from], [null, null, 20], 'kept Night Light schedule: whole or nothing');
 
+eq(cfg({ traySections: ['agent:lara', 'conn', 'agent:Bad id', 'agent:lara'] }).traySections, ['agent:lara', 'conn'], 'an added AI agent is a Tray section');
+eq([cfg({}).knownAgents, cfg({ knownAgents: { lara: 'AI Lara', 'x y': 'no', z: 3 } }).knownAgents], [{}, { lara: 'AI Lara' }], 'known agents');
+
+eq([cfg({}).declinedAgents, cfg({ declinedAgents: ['lara', 'B d', 4] }).declinedAgents], [[], ['lara']], 'declined agents');
+
+eq([undefined, 0, 3, -1, 'x', 0.25].map(pillPosition => cfg({ pillPosition }).pillPosition), [0.5, 0, 1, 0, 0.5, 0.25], 'place of the notch');
+
 print(`config-check: ${n} checks passed`);

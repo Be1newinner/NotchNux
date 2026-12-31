@@ -89,6 +89,17 @@ export const TRAY_SECTIONS = [
 ];
 export const DEFAULT_TRAY_SECTIONS = TRAY_SECTIONS.map(s => s.id);
 
+// An AI agent the user added is a section too: "agent:<its id>".
+export const agentSection = id => `agent:${id}`;
+export function agentOfSection(section) {
+    return /^agent:([a-z0-9][a-z0-9-]{0,31})$/.exec(section)?.[1] ?? null;
+}
+function cleanSections(list) {
+    if (!Array.isArray(list))
+        return [...DEFAULT_TRAY_SECTIONS];
+    return [...new Set(list)].filter(id => TRAY_SECTIONS.some(s => s.id === id) || agentOfSection(id));
+}
+
 // Known ids only, each once. An empty list is a valid choice; no list isn't.
 function cleanIds(list, defs, fallback) {
     if (!Array.isArray(list))
@@ -242,6 +253,7 @@ export const FEATURE_DEFS = [
     { id: 'lyricsOnline',      label: 'Look up lyrics online', description: 'Fetch timed lyrics for the playing song from lrclib.net (sends the song’s title, artist, album and length).', default: true },
     { id: 'phoneCalls',        label: 'Phone calls',          description: 'Show incoming calls from your phone as a card in the notch with Answer and Decline, then a call timer and hang-up. Answering and declining need the phone paired over Bluetooth (call audio stays on the phone); with GSConnect alone, Decline silences the ringer.', default: true },
     { id: 'aiUsage',           label: 'AI usage',             description: 'Show how much of your Claude and Codex plan limits you’ve used (the AI tab), with an alert at 80 % and 95 %. Reads the sign-ins Claude Code and Codex keep on this computer and sends them only to Anthropic and OpenAI, every 10 minutes while on.', default: false },
+    { id: 'aiAgents',          label: 'AI agents',            description: 'Let AI agents on this computer, such as a voice assistant, offer themselves to the notch. Nothing shows until you add one in the Tray’s edit mode.', default: true },
     { id: 'appUsage',          label: 'App usage',            description: 'Count how long each app has the focus and show it in the Apps tab. The times stay on this computer for 30 days.', default: false },
     { id: 'clipboardHistory',  label: 'Clipboard history',    description: 'Keep the last 20 texts you copy in the Shelf’s Clipboard view. Kept in memory on this computer only; passwords are skipped and only pinned clips are saved.', default: false },
     { id: 'topScroll',         label: 'Scroll top edge to switch workspaces', description: 'Restore top-edge scroll-to-switch-workspace when the panel is hidden — scroll anywhere along the top of the screen to move between workspaces.', default: false }
@@ -374,6 +386,11 @@ export class ConfigStore {
             keepAwake: false,
             // The user's Night Light schedule while it was started early.
             nightKept: null,
+            // Where the notch is along the top edge: 0 left, 1 right.
+            pillPosition: 0.5,
+            knownAgents: {},
+            // Agents not to offer again: "Not now", or removed.
+            declinedAgents: [],
             // Music tab shows synced lyrics in place of the vinyl + knob.
             musicLyrics: false,
             // Opening time, and how long the pointer rests before opening.
@@ -590,6 +607,36 @@ export class ConfigStore {
         this._save();
     }
 
+    get pillPosition() {
+        let at = this._data.pillPosition;
+        return Number.isFinite(at) ? Math.max(0, Math.min(1, at)) : 0.5;
+    }
+    setPillPosition(at) {
+        this._refresh();
+        this._data.pillPosition = Math.round(at * 10000) / 10000;
+        this._save();
+    }
+
+    // Agents that have connected at some time: id -> name.
+    get knownAgents() {
+        return Object.fromEntries(Object.entries(this._data.knownAgents ?? {})
+            .filter(([id, name]) => agentOfSection(agentSection(id)) && typeof name === 'string'));
+    }
+    setKnownAgent(id, name) {
+        this._refresh();
+        this._data.knownAgents = { ...this.knownAgents, [id]: name };
+        this._save();
+    }
+
+    get declinedAgents() {
+        return Array.isArray(this._data.declinedAgents) ? this._data.declinedAgents.filter(id => typeof id === 'string' && agentOfSection(agentSection(id))) : [];
+    }
+    setAgentDeclined(id, declined) {
+        this._refresh();
+        this._data.declinedAgents = [...this.declinedAgents.filter(d => d !== id), ...declined ? [id] : []];
+        this._save();
+    }
+
     get motionMs() {
         return clampMs(this._data.motionMs, MOTION_RANGE);
     }
@@ -639,11 +686,11 @@ export class ConfigStore {
         this._save();
     }
     get traySections() {
-        return cleanIds(this._data.traySections, TRAY_SECTIONS, DEFAULT_TRAY_SECTIONS);
+        return cleanSections(this._data.traySections);
     }
     setTraySections(ids) {
         this._refresh();
-        this._data.traySections = cleanIds(ids, TRAY_SECTIONS, DEFAULT_TRAY_SECTIONS);
+        this._data.traySections = cleanSections(ids);
         this._save();
     }
     get trayShortcuts() {
@@ -657,7 +704,8 @@ export class ConfigStore {
     resetTray() {
         this._refresh();
         this._data.trayTiles = [...DEFAULT_TRAY_TILES];
-        this._data.traySections = [...DEFAULT_TRAY_SECTIONS];
+        // Reset is about the layout: agents stay, in front.
+        this._data.traySections = [...this.traySections.filter(agentOfSection), ...DEFAULT_TRAY_SECTIONS];
         this._data.trayShortcuts = [...DEFAULT_TRAY_SHORTCUTS];
         this._save();
     }

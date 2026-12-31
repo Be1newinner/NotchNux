@@ -159,6 +159,7 @@ dbus-run-session -- gnome-shell --devkit --wayland
 ## Usage
 
 - Point at the pill or click it to open the dashboard. Click outside to close it.
+- Hold the pill, or the top row of the open notch, then drag to move the notch left or right.
 - Middle-click the pill to play or pause.
 - Right-click the pill for a menu. Right-click an alert to dismiss it.
 - Click an icon in the header to change tabs, or scroll over the header.
@@ -177,6 +178,12 @@ You can change the accent colour, glass, tab order, features, opening time and h
 To answer and decline calls, pair your phone with the computer over Bluetooth. The call audio stays on the phone. The card then shows the call time and a Hang up button.
 
 With only [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect), Decline silences the ringer and Answer is not available.
+
+### AI agents
+
+A voice assistant or another AI agent on your computer can live in the notch. The pill shows when it listens, thinks or speaks, and the Tray has a card with what was said and its buttons. The Tray offers a new agent; press *Add*. You can also add, move or remove it under *Sections* in the Tray's edit mode.
+
+To connect your own agent, see [docs/agents.md](docs/agents.md). It takes a few lines in any language.
 
 ### Sending files to your phone
 

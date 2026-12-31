@@ -5,7 +5,7 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import { TRAY_TILES, TRAY_SECTIONS, TRAY_SHORTCUTS } from '../helpers/config.js';
+import { TRAY_TILES, TRAY_SECTIONS, TRAY_SHORTCUTS, agentOfSection } from '../helpers/config.js';
 import { addPressFeedback } from '../helpers/motion.js';
 import { accentHex } from '../helpers/widgets.js';
 
@@ -171,7 +171,14 @@ const TrayEditFeatures = {
     },
 
     _saveTraySections(ids) {
+        let before = this._addedAgents();
         this._writeConfig(c => c.setTraySections(ids));
+        let after = this._addedAgents();
+        for (let id of before.filter(a => !after.includes(a)))
+            this._writeConfig(c => c.setAgentDeclined(id, true));
+        for (let id of after.filter(a => !before.includes(a)))
+            this._writeConfig(c => c.setAgentDeclined(id, false));
+        this._syncAgents();
         if (ids.includes('topbar') && !this._config.isFeatureEnabled('mirrorTray'))
             this._writeConfig(c => c.setFeatureEnabled('mirrorTray', true));
     },
@@ -208,8 +215,8 @@ const TrayEditFeatures = {
         add('SHORTCUTS', { defs: shortcuts, cols: 5, cellHeight: 54, vertical: true,
             get: () => this._config.trayShortcuts.filter(id => shortcuts.some(s => s.id === id)),
             set: ids => this._writeConfig(c => c.setTrayShortcuts(ids)) });
-        add('SECTIONS', { defs: TRAY_SECTIONS, cols: 4, cellHeight: 42, vertical: false,
-            get: () => this._traySections(),
+        add('SECTIONS', { defs: [...this._agentSectionDefs(), ...TRAY_SECTIONS], cols: 4, cellHeight: 42, vertical: false,
+            get: () => this._traySections().filter(id => !agentOfSection(id) || this._agentSectionDefs().some(d => d.id === id)),
             set: ids => this._saveTraySections(ids) });
         this._mount(panel);
     },

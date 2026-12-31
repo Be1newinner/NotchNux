@@ -36,6 +36,8 @@ import { installTray } from './tabs/tray.js';
 import { installTrayEdit } from './tabs/trayedit.js';
 import { installPhone } from './tabs/phone.js';
 import { installUsage } from './tabs/usage.js';
+import { installAgents } from './tabs/agents.js';
+import { installMove } from './tabs/move.js';
 import { installApps } from './tabs/apps.js';
 import { logError } from './helpers/log.js';
 
@@ -211,6 +213,7 @@ export const NotchNux = GObject.registerClass({
         this._initLedge();
         this._initPhone();
         this._initUsage();
+        this._initAgents();
         this._syncAppUsage();
         // Recolour the active-state chrome to match the persisted accent.
         this._applyAccentStyles();
@@ -234,7 +237,7 @@ export const NotchNux = GObject.registerClass({
         this.connect('button-press-event', (a, e) => this._onClicked(e));
         // Every button inside the island dips while it is held. Attached to a
         // button the first time it is pressed, so tabs build no extra handlers.
-        this.connect('captured-event', (a, e) => this._feelPress(e));
+        this.connect('captured-event', (a, e) => this._onMoveEvent(e) ? Clutter.EVENT_STOP : this._feelPress(e));
 
         // Click anywhere else on the stage collapses the dashboard.
         this._stageClickId = global.stage.connect('button-press-event', (s, e) => this._onStageClicked(e));
@@ -522,6 +525,7 @@ export const NotchNux = GObject.registerClass({
         // The process is exiting, so stop our own sources and skip those.
         let shellGone = !this._disabling;
         this._night.destroy();
+        this._endMove();
         if (this._themeSyncId) {
             GLib.Source.remove(this._themeSyncId);
             this._themeSyncId = 0;
@@ -538,6 +542,7 @@ export const NotchNux = GObject.registerClass({
         this._destroyLedge();
         this._destroyPhone();
         this._destroyUsage();
+        this._destroyAgents();
         this._destroyAppUsage();
         this._destroyProductivity();
         stopSpring(this);
@@ -701,7 +706,7 @@ export const NotchNux = GObject.registerClass({
             this.set_position(g.x, g.y);
         } else {
             let width = this.isExpanded ? this._dashWidth() : this._pillWidth();
-            this.set_position(monitor.x + Math.floor((monitor.width - width) / 2), monitor.y);
+            this.set_position(this._islandX(width), monitor.y);
         }
         // Keep the top-edge scroll strip aligned to the (possibly new) primary
         // monitor geometry.
@@ -749,7 +754,7 @@ export const NotchNux = GObject.registerClass({
         if (!monitor) return;
         let targetHeight = this._measureDashboardHeight();
         let width = this._dashWidth();
-        let targetX = monitor.x + Math.floor((monitor.width - width) / 2);
+        let targetX = this._islandX(width);
         springTo(this, { x: targetX, y: monitor.y, width, height: targetHeight },
             { duration: this._pace(460), damping: 1 });
     }
@@ -1779,6 +1784,7 @@ export const NotchNux = GObject.registerClass({
             sh.queue_repaint();
         this._pillFocusRing?.queue_repaint();
         this._tickPillFocus();
+        this._syncPillAgent();
         this._applyAccentStyles();
         this._invalidateAllTabs();
     }
@@ -2813,7 +2819,7 @@ export const NotchNux = GObject.registerClass({
         if (this.isExpanded || this._peekActive || this._alertShowing || this._tucked)
             return;
         let width = this._pillWidth();
-        let targetX = monitor.x + Math.floor((monitor.width - width) / 2);
+        let targetX = this._islandX(width);
         springTo(this, { x: targetX, width }, { duration: 380, damping: 1 });
     }
 
@@ -4563,6 +4569,11 @@ export const NotchNux = GObject.registerClass({
             case 'aiUsage':
                 this._onUsageFeatureToggled(on);
                 break;
+            case 'aiAgents':
+                this._syncAgents();
+                if (this._invalidateTab('system'))
+                    this._renderActiveTab();
+                break;
             case 'appUsage':
                 this._syncAppUsage();
                 if (this._invalidateTab('apps'))
@@ -5464,7 +5475,7 @@ export const NotchNux = GObject.registerClass({
         this._notifBanner.visible = true;
 
         let targetHeight = this._measurePeekHeight();
-        let targetX = monitor.x + Math.floor((monitor.width - this._peekWidth()) / 2);
+        let targetX = this._islandX(this._peekWidth());
 
         this._surface.ease({
             scale_x: 1.0, scale_y: 1.0, duration: 200,
@@ -5510,7 +5521,7 @@ export const NotchNux = GObject.registerClass({
         let monitor = Main.layoutManager.primaryMonitor;
         if (!monitor) return;
         let targetHeight = this._measurePeekHeight();
-        let targetX = monitor.x + Math.floor((monitor.width - this._peekWidth()) / 2);
+        let targetX = this._islandX(this._peekWidth());
         springTo(this, { x: targetX, width: this._peekWidth(), height: targetHeight },
             { duration: 360, damping: 1 });
     }
@@ -6105,7 +6116,7 @@ export const NotchNux = GObject.registerClass({
             return null;
         let height = this.isExpanded ? this._measureDashboardHeight() : this.get_height();
         return {
-            x: monitor.x + Math.floor((monitor.width - this._dashWidth()) / 2),
+            x: this._islandX(this._dashWidth()),
             y: monitor.y,
             width: this._dashWidth(),
             height: Math.max(height, PILL_HEIGHT),
@@ -6602,6 +6613,10 @@ export const NotchNux = GObject.registerClass({
             return Clutter.EVENT_PROPAGATE;
 
         this._pointerInside = entering;
+        if (this._move?.dragging)
+            return Clutter.EVENT_PROPAGATE;
+        if (!entering)
+            this._justMoved = false;
 
         // Tucked away: resting on the top-centre strip reveals the pill; a
         // click (or another hover once it's out) opens it.
@@ -6625,7 +6640,7 @@ export const NotchNux = GObject.registerClass({
             }
             // The call card owns the surface while it is up: hovering it (to
             // reach its buttons) must not open the dashboard over it.
-            if (!this.isExpanded && !this._expandTimeoutId && !this._callCardShowing() &&
+            if (!this.isExpanded && !this._expandTimeoutId && !this._move && !this._justMoved && !this._callCardShowing() &&
                 this._config.isFeatureEnabled('hoverOpen')) {
                 this._expandTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this._config.hoverDelay, () => {
                     this._expandTimeoutId = null;
@@ -6688,8 +6703,11 @@ export const NotchNux = GObject.registerClass({
             return Clutter.EVENT_STOP;
         }
         if (event.get_button() === 1 && !this.isExpanded && !this._anyOwnedMenuOpen() && !this._callCardShowing()) {
-            this._untuckForExpand();
-            this.expand();
+            // On release, as holding it moves the notch instead.
+            if (!this._openOnRelease()) {
+                this._untuckForExpand();
+                this.expand();
+            }
         }
         return Clutter.EVENT_PROPAGATE;
     }
@@ -6878,7 +6896,7 @@ export const NotchNux = GObject.registerClass({
         // Measure natural height of the active tab at dashboard width.
         let targetHeight = this._measureDashboardHeight();
         let width = this._dashWidth();
-        let targetX = monitor.x + Math.floor((monitor.width - width) / 2);
+        let targetX = this._islandX(width);
 
         // Blur deepens alongside the unfold (no-op when blur is disabled).
         if (this._blurActive)
@@ -7127,6 +7145,8 @@ installProductivity(NotchNux.prototype);
 installLedge(NotchNux.prototype);
 installPhone(NotchNux.prototype);
 installUsage(NotchNux.prototype);
+installAgents(NotchNux.prototype);
+installMove(NotchNux.prototype);
 installApps(NotchNux.prototype);
 installTray(NotchNux.prototype);
 installTrayEdit(NotchNux.prototype);

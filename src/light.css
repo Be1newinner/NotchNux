@@ -883,6 +883,15 @@
 #uiGroup .nn-pill-awake {
     color: #a88d07;
 }
+#uiGroup .nn-agent-state {
+    color: rgba(0, 0, 0, 0.66);
+}
+#uiGroup .nn-agent-heard {
+    color: rgba(0, 0, 0, 0.66);
+}
+#uiGroup .nn-agent-reply {
+    color: #1d1d1f;
+}
 #uiGroup .nn-tile {
     background-color: transparent;
 }

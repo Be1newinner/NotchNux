@@ -442,7 +442,7 @@ export const LedgeFeatures = {
             w = this._pillWidth();
             h = PILL_HEIGHT;
         }
-        return { x: m.x + Math.floor((m.width - w) / 2), y: m.y, width: w, height: h };
+        return { x: this._islandX(w), y: m.y, width: w, height: h };
     },
 
     _springToRest(opts = {}) {
@@ -595,7 +595,7 @@ export const LedgeFeatures = {
             return false;
         if (this._prod?.focusActive || this._prod?.stopwatch.running)
             return false;
-        if (this._phoneCall)
+        if (this._phoneCall || this._agentActive)
             return false;
         if (this._musicPlaying)
             return false;
@@ -808,7 +808,7 @@ export const LedgeFeatures = {
             this._startStatsTimer();
         else
             this._stopStatsTimer();
-        let show = on && !this._pillFocusBox?.visible && !this._pillSwBox?.visible && !this._pillCallBox?.visible && !this._pillMusicBox?.visible;
+        let show = on && !this._agentActive && !this._pillFocusBox?.visible && !this._pillSwBox?.visible && !this._pillCallBox?.visible && !this._pillMusicBox?.visible;
         if (show !== this._pillStatsBox.visible) {
             this._pillStatsBox.visible = show;
             if (!this.isExpanded && !this._alertShowing)
@@ -1008,6 +1008,11 @@ export const LedgeFeatures = {
             item.connect('activate', cb);
             menu.addMenuItem(item);
         };
+        let agentItems = this._agentMenuItems();
+        for (let item of agentItems)
+            add(item.label, item.icon, item.run);
+        if (agentItems.length)
+            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         let info = this._mpris.getActiveTrackInfo();
         if (info.hasMedia) {
             let playing = info.status === 'Playing';
@@ -1040,6 +1045,8 @@ export const LedgeFeatures = {
         sw2.connect('toggled', (i, on) => this._setFeature('autoHide', on));
         menu.addMenuItem(sw2);
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        if (this._config.pillPosition !== 0.5)
+            add('Move to the Middle', 'format-justify-center-symbolic', () => this._setPillPosition(0.5));
         add('NotchNux Settings…', 'preferences-system-symbolic', () => {
             this.collapse();
             try {

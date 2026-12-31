@@ -26,7 +26,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 
-import { TRAY_TILES, TRAY_SHORTCUTS } from '../helpers/config.js';
+import { TRAY_TILES, TRAY_SHORTCUTS, agentOfSection } from '../helpers/config.js';
 import { addPressFeedback } from '../helpers/motion.js';
 import { accentHex, accentRgbStr } from '../helpers/widgets.js';
 
@@ -54,6 +54,9 @@ const TrayFeatures = {
         // Only what is shown has an entry here; every refresh checks for it.
         let ui = { conn: null, tiles: {}, shortcuts: {}, sliders: {}, devList: null };
         this._trayUi = ui;
+
+        for (let offer of this._buildAgentOffers())
+            panel.add_child(offer);
 
         // Sections in the user's order. Two half-width ones in a row share a line.
         const HALF = ['conn', 'tiles', 'devices', 'system'];
@@ -88,6 +91,9 @@ const TrayFeatures = {
 
     // `partner` is the section sharing the line, if any.
     _traySection(id, ui, partner) {
+        let agent = agentOfSection(id);
+        if (agent)
+            return this._buildAgentCard(agent);
         switch (id) {
         case 'conn': return this._trayConnections(ui, partner);
         case 'tiles': return this._trayTileGrid(ui, !!partner);
