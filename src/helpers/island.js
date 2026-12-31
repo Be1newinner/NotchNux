@@ -44,9 +44,11 @@ uniform float radius;
 // The backdrop can be larger than the island (see GlassBackdrop.sync), so
 // `shape` is the island's own size inside the `size`-sized texture and
 // everything outside it is cut away.
+// Clutter draws an effect's actor into a texture with 2 px to spare at the left
+// and top and 1 px at the right and bottom.
 // cogl_color_out is premultiplied, so scaling every channel fades it cleanly.
 const MASK_CODE = `
-vec2 p = cogl_tex_coord_in[0].xy * size;
+vec2 p = cogl_tex_coord_in[0].xy * (size + 3.0) - 2.0;
 if (p.x > shape.x || p.y > shape.y) {
     cogl_color_out = vec4(0.0);
 } else if (p.y > shape.y - radius) {
@@ -108,6 +110,41 @@ export function createShoulder(side) {
         cr.$dispose();
     });
     return area;
+}
+
+// See dev/make-shadow.py, which draws the picture.
+const SHADOW_MARGIN = 30;
+const SHADOW_SLICE = 72;
+
+// Soft shadow below the island, so it seems to float over the windows. A
+// ready-made picture stretched to size: a CSS shadow would be blurred again
+// on every frame of a spring. Lives under everything else in the island.
+export class IslandShadow {
+    constructor() {
+        this.actor = new St.Widget({
+            x_expand: true, y_expand: true,
+            layout_manager: new Clutter.FixedLayout(),
+            reactive: false,
+        });
+        this._picture = new St.Widget({ style_class: 'nn-shadow', reactive: false });
+        this.actor.add_child(this._picture);
+    }
+
+    // Size of the island and its hover-swell scale, which grows from the middle
+    // of the top edge.
+    sync(width, height, scaleX, scaleY, light) {
+        let m = SHADOW_MARGIN;
+        let w = Math.round(width * scaleX), h = Math.round(height * scaleY);
+        let x = Math.round((width - w) / 2) - m;
+        // It starts above the screen, so only its sides and bottom show, and
+        // is cut off there for a monitor above this one.
+        this._picture.set_position(x, -2 * SHADOW_SLICE);
+        this._picture.set_size(w + 2 * m, h + m + 2 * SHADOW_SLICE);
+        this.actor.set_clip(x, 0, w + 2 * m, h + m);
+        // Deeper as the island opens towards you.
+        let open = Math.max(0, Math.min(1, (height - PILL_HEIGHT) / (FLARE_FULL_AT - PILL_HEIGHT)));
+        this._picture.opacity = Math.round((light ? 0.7 : 1) * (190 + 65 * open));
+    }
 }
 
 // Blurred copy of whatever is behind the island. Lives under the surface in

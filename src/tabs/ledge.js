@@ -678,7 +678,7 @@ export const LedgeFeatures = {
     _fadeIsland(opacity, ms) {
         let targets = [this._surface, ...(this._shoulders ?? [])];
         if (this._glass)
-            targets.push(this._glass.actor, this._skin);
+            targets.push(this._glass.actor, this._skin, this._shadow.actor);
         for (let a of targets) {
             a.remove_transition('opacity');
             if (ms > 0 && St.Settings.get().enable_animations)

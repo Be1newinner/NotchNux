@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A soft shadow below the notch, deeper when it opens, so it seems to float over your windows. Turn it off with "Shadow" in Preferences.
+- The closed notch no longer stays too tall when its content changes while it is closing.
+- The glass no longer pokes out by a pixel at the bottom corners.
 - Move the notch along the top edge: hold the pill, or the top row of the open notch, then drag it left or right. It snaps to the middle, stays where you leave it, and *Move to the Middle* in its right-click menu brings it back. A click on the pill now opens it when you let go.
 - AI agents can live in the notch. An agent such as a voice assistant connects to a local socket; the pill then shows when it listens, thinks or speaks, and the Tray has a card with its buttons. Press *Add* when the Tray offers it, or add it later in the Tray's edit mode. See docs/agents.md for connecting your own.
 - The notch turns light or dark with the rest of the desktop. Turn off "Match light and dark style" in Preferences to keep it dark.

@@ -27,7 +27,7 @@ import { TAB_DEFS, DEFAULT_TAB, FEATURE_DEFS, blurPreset } from './helpers/confi
 import { fmt } from './helpers/format.js';
 import { NightLight } from './helpers/nightlight.js';
 import { setLight, isLight, islandRgb, inkHex, tone } from './helpers/theme.js';
-import { GlassBackdrop, createShoulder, shoulderFor, SHOULDER_SIZE, PILL_HEIGHT } from './helpers/island.js';
+import { GlassBackdrop, IslandShadow, createShoulder, shoulderFor, SHOULDER_SIZE, PILL_HEIGHT } from './helpers/island.js';
 import { springTo, stopSpring, addPressFeedback } from './helpers/motion.js';
 import { coverTint } from './helpers/covertint.js';
 import { installProductivity } from './tabs/productivity.js';
@@ -1826,8 +1826,8 @@ export const NotchNux = GObject.registerClass({
     // ============================================================
     //
     // Solid by default: a near-black island flush with the top edge, flared
-    // into it by two concave shoulders, with no rim and no drop shadow (a
-    // shadow on a box that springs every frame is what used to smear). Glass
+    // into it by two concave shoulders, with no rim. Its shadow is a stretched
+    // picture (a CSS shadow on a box that springs every frame smeared). Glass
     // swaps the solid fill for a tinted, translucent one over a GlassBackdrop
     // (see helpers/island.js for why that is not a BACKGROUND blur any more).
     _buildBlur() {
@@ -1841,6 +1841,9 @@ export const NotchNux = GObject.registerClass({
         this._skin.set_pivot_point(0.5, 0);
         this.insert_child_below(this._skin, this._surface);
         this.insert_child_below(this._glass.actor, this._skin);
+        this._shadow = new IslandShadow();
+        this._shadow.actor.visible = this._config.isFeatureEnabled('dropShadow');
+        this.insert_child_at_index(this._shadow.actor, 0);
         this._blurActive = false;
 
         // A spring writes several of these per frame and then asks once.
@@ -1942,7 +1945,7 @@ export const NotchNux = GObject.registerClass({
         // out; do the work once.
         let sx = this._surface.scale_x;
         let now = [this.x, this.y, this.width, this.height, sx, this._surface.scale_y,
-            this._radiusFlight?.r ?? this._islandRadius(), this._dashboard.width, this._blurActive];
+            this._radiusFlight?.r ?? this._islandRadius(), this._dashboard.width, this._blurActive, isLight()];
         if (!force && this._shapeSynced?.every((v, i) => v === now[i]))
             return;
         this._shapeSynced = now;
@@ -1956,6 +1959,7 @@ export const NotchNux = GObject.registerClass({
         let flare = shoulderFor(this.height);
         for (let sh of this._shoulders)
             sh.setFlare(flare);
+        this._shadow.sync(this.width, this.height, sx, this._surface.scale_y, isLight());
         if (!this._blurActive)
             return;
         this._glass.sync(this.x, this.y, this.width, this.height, this._radiusFlight?.r ?? this._islandRadius(),
@@ -2811,16 +2815,14 @@ export const NotchNux = GObject.registerClass({
         // Before addTopChrome stages us, sizes can't be measured (St logs
         // "not in the stage"); the first map syncs the width instead.
         if (!this.get_stage()) return;
-        let monitor = Main.layoutManager.primaryMonitor;
-        if (!monitor) return;
         this._syncPillSpacers();
         // An alert or the tucked strip owns the geometry right now; the pill
         // gets its width back when they let go.
         if (this.isExpanded || this._peekActive || this._alertShowing || this._tucked)
             return;
-        let width = this._pillWidth();
-        let targetX = this._islandX(width);
-        springTo(this, { x: targetX, width }, { duration: 380, damping: 1 });
+        // The height too: this can come while the island is still closing, and
+        // replaces the spring that was bringing it down.
+        this._springToRest({ duration: 380 });
     }
 
     // Drop the spacer on a side with nothing in it, so that side has no gap
@@ -4509,6 +4511,9 @@ export const NotchNux = GObject.registerClass({
         switch (id) {
             case 'matchStyle':
                 this._syncTheme();
+                break;
+            case 'dropShadow':
+                this._shadow.actor.visible = on;
                 break;
             case 'weatherAutoRefresh':
                 if (on) this._startWeatherRefresh();

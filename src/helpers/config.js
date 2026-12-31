@@ -227,6 +227,7 @@ export function blurPreset(id) {
 // is used when the config file has no opinion yet.
 export const FEATURE_DEFS = [
     { id: 'matchStyle',        label: 'Match light and dark style', description: 'Turn the notch light or dark with the rest of the desktop. When off, it is always dark.', default: true },
+    { id: 'dropShadow',        label: 'Shadow',               description: 'A soft shadow below the notch, so it seems to float over your windows.', default: true },
     { id: 'showBattery',       label: 'Battery on pill',      description: 'Show the battery indicator on the collapsed pill.',        default: true },
     { id: 'pillBatteryPercent', label: 'Battery percentage on pill', description: 'Show the battery percentage next to the battery icon on the collapsed pill.', default: true },
     { id: 'showPrivacy',       label: 'Privacy indicators',   description: 'Show mic/camera in-use dots on the collapsed pill.',        default: true },
