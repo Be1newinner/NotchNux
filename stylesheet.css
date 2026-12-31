@@ -2408,8 +2408,7 @@
     background-color: rgba(255, 255, 255, 0.065);
     border-radius: 18px;
 }
-.nn-cc-top,
-.nn-cc-lower {
+.nn-cc-line {
     spacing: 10px;
 }
 
@@ -2457,16 +2456,23 @@
     color: rgba(255, 255, 255, 0.35);
 }
 
+/* Shortcuts: small icons under Wi-Fi and Bluetooth */
+.nn-cc-shortcuts {
+    spacing: 7px;
+    margin-top: 6px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 /* Quick tiles */
 .nn-cc-grid {
     spacing: 10px;
-    width: 232px;
 }
 .nn-cc-grid-row {
     spacing: 10px;
 }
 .nn-cc-tile {
-    width: 87px;
+    min-height: 60px;
     padding: 9px 12px;
     transition: background-color 180ms cubic-bezier(.23, 1, .32, 1);
 }
@@ -2478,9 +2484,6 @@
 }
 
 /* Sliders: GNOME's Slider drawn as a thick pill, icon inside */
-.nn-cc-sliders {
-    spacing: 8px;
-}
 .nn-cc-slider-row {
     spacing: 10px;
 }
@@ -2581,6 +2584,63 @@
 }
 .nn-cc-mirror-label {
     margin-bottom: 0;
+}
+
+/* Edit button and edit mode (src/tabs/trayedit.js) */
+.nn-cc-edit {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.6);
+    background-color: rgba(255, 255, 255, 0.08);
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.nn-cc-edit:hover,
+.nn-cc-edit:focus {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.16);
+}
+.nn-edit {
+    spacing: 9px;
+}
+.nn-edit-head {
+    spacing: 8px;
+}
+.nn-edit-cell {
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid transparent;
+    transition: background-color 150ms ease-out;
+}
+.nn-edit-cell:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+.nn-edit-cell:focus {
+    border-color: rgba(255, 255, 255, 0.4);
+}
+.nn-edit-off {
+    color: rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+.nn-edit-off .nn-cc-name {
+    color: rgba(255, 255, 255, 0.5);
+}
+.nn-edit-drag,
+.nn-edit-drag:hover {
+    background-color: #3a3a3e;
+}
+.nn-edit-body {
+    spacing: 8px;
+    padding: 8px 12px;
+}
+.nn-edit-badge {
+    width: 17px;
+    height: 17px;
+    margin: 5px;
+    border-radius: 999px;
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.24);
 }
 
 /* ---- AI tab: plan usage for Claude and Codex ---- */

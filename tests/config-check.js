@@ -24,4 +24,12 @@ eq(cfg({ pinnedTabs: eight, pinnedMax: 8 }).pinnedTabs, eight, 'limit 8 shows al
 eq(cfg({ pinnedTabs: [...eight, 'home', 'nope'] }).pinnedTabs, eight.slice(0, 5), 'home and unknown ids dropped, default limit');
 eq(cfg({}).pinnedTabs, ['media', 'tasks', 'calendar', 'weather', 'system'], 'default shortcuts unchanged');
 
+eq(cfg({}).trayTiles, ['night', 'dark', 'shot', 'lock'], 'default Tray buttons, without Silence');
+eq(cfg({ trayTiles: ['lock', 'nope', 'lock', 'dnd'] }).trayTiles, ['lock', 'dnd'], 'Tray buttons: order kept, unknown and repeated ids dropped');
+eq([cfg({ trayTiles: [] }).trayTiles, cfg({ trayTiles: 'x' }).trayTiles.length], [[], 4], 'no Tray buttons is a choice; a broken list is not');
+eq([cfg({}).traySections.length, cfg({ traySections: ['volume', 'conn'] }).traySections], [7, ['volume', 'conn']], 'Tray sections');
+eq([cfg({}).trayShortcuts.length, cfg({ trayShortcuts: ['air', 'x', 'files'] }).trayShortcuts], [5, ['air', 'files']], 'Tray shortcuts');
+
+eq([cfg({}).nightKept, cfg({ nightKept: { from: 20 } }).nightKept, cfg({ nightKept: { auto: false, from: 20, to: 6, start: 15, begins: 20 } }).nightKept.from], [null, null, 20], 'kept Night Light schedule: whole or nothing');
+
 print(`config-check: ${n} checks passed`);

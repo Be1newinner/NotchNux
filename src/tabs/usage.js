@@ -13,6 +13,7 @@ import St from 'gi://St';
 import { AiUsage } from '../helpers/aiusage.js';
 import { addPressFeedback } from '../helpers/motion.js';
 import { accentHex } from '../helpers/widgets.js';
+import { inkHex, tone } from '../helpers/theme.js';
 import { logError } from '../helpers/log.js';
 
 const ICON = 'power-profile-performance-symbolic';
@@ -226,7 +227,7 @@ export const UsageFeatures = {
         // longer means anything.
         let value = lbl(past ? '—' : `${Math.round(pct)}%`, 'nn-usage-pct');
         if (!past)
-            value.set_style(`color: ${pct >= 70 ? levelColor(pct) : '#ffffff'};`);
+            value.set_style(`color: ${pct >= 70 ? tone(levelColor(pct)) : inkHex()};`);
         top.add_child(value);
         box.add_child(top);
 

@@ -1,0 +1,1194 @@
+/* Made from stylesheet.css by dev/make-light.py. Do not edit. */
+#uiGroup .notchnux-island {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: #1d1d1f;
+}
+#uiGroup .nook-notif-peek {
+    background-color: transparent;
+}
+#uiGroup .nook-notif-peek-main {
+    background-color: transparent;
+    border: none;
+}
+#uiGroup .nook-notif-peek-main:hover {
+    background-color: transparent;
+}
+#uiGroup .nook-notif-peek-action {
+    color: rgba(0, 0, 0, 0.932);
+    background-color: rgba(0, 0, 0, 0.072);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-notif-peek-action:hover {
+    background-color: rgba(0, 0, 0, 0.128);
+}
+#uiGroup .nook-notif-peek-action:active {
+    background-color: rgba(0, 0, 0, 0.176);
+}
+#uiGroup .nook-notif-peek-iconbin {
+    background-color: rgba(0, 0, 0, 0.056);
+    border: 1px solid rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nook-notif-peek-iconbin StIcon {
+    color: rgba(0, 0, 0, 0.915);
+}
+#uiGroup .nook-notif-peek-title {
+    color: rgba(0, 0, 0, 0.958);
+}
+#uiGroup .nook-notif-peek-body {
+    color: rgba(0, 0, 0, 0.677);
+}
+#uiGroup .notchnux-pill-content {
+    background-color: transparent;
+}
+#uiGroup .notchnux-pill-icon {
+    color: rgba(0, 0, 0, 0.787);
+}
+#uiGroup .notchnux-pill-clock {
+    color: rgba(0, 0, 0, 0.932);
+}
+#uiGroup .notchnux-pill-priv {
+    color: rgba(0, 0, 0, 0.872);
+}
+#uiGroup .notchnux-pill-priv.priv-green {
+    color: #40a158;
+}
+#uiGroup .notchnux-pill-priv.priv-red {
+    color: #eb6256;
+}
+#uiGroup .notchnux-pill-notif-count {
+    color: #698bdb;
+}
+#uiGroup .notchnux-pill-title {
+    color: rgba(0, 0, 0, 0.915);
+}
+#uiGroup .notchnux-pill-battery-pct {
+    color: rgba(0, 0, 0, 0.898);
+}
+#uiGroup .notchnux-dashboard-content {
+    background-color: transparent;
+}
+#uiGroup .notchnux-tab-rail {
+    background-color: transparent;
+}
+#uiGroup .notchnux-tab-indicator {
+    background-color: rgba(0, 0, 0, 0.112);
+}
+#uiGroup .notchnux-tab-btn {
+    color: rgba(0, 0, 0, 0.592);
+    background-color: transparent;
+}
+#uiGroup .notchnux-tab-btn:hover {
+    color: rgba(0, 0, 0, 0.932);
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .notchnux-tab-btn-active,
+#uiGroup .notchnux-tab-btn-active:hover {
+    color: #1d1d1f;
+    background-color: transparent;
+}
+#uiGroup .notchnux-tab-count {
+    background-color: #698bdb;
+    color: #0d0d10;
+}
+#uiGroup .notchnux-more-btn {
+    background-color: transparent;
+    border: none;
+    color: rgba(0, 0, 0, 0.745);
+}
+#uiGroup .notchnux-more-btn:hover {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.088);
+}
+#uiGroup .notchnux-more-btn:active,
+#uiGroup .notchnux-more-btn:checked {
+    background-color: rgba(0, 0, 0, 0.128);
+}
+#uiGroup .nook-vinyl-art-frame {
+    background-color: rgba(12, 12, 16, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 0 0 2px rgba(19, 19, 23, 0.9);
+}
+#uiGroup .nook-eyebrow {
+    color: #698bdb;
+}
+#uiGroup .nook-eq-bar {
+    background-color: #698bdb;
+}
+#uiGroup .nook-track-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-track-artist {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-transport-btn {
+    color: rgba(0, 0, 0, 0.787);
+    background-color: transparent;
+}
+#uiGroup .nook-transport-btn:hover {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-transport-btn:active {
+    background-color: rgba(0, 0, 0, 0.144);
+}
+#uiGroup .nook-transport-primary {
+    color: #1d1d1f;
+    background-color: transparent;
+}
+#uiGroup .nook-transport-primary:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-transport-primary:active {
+    background-color: rgba(0, 0, 0, 0.144);
+}
+#uiGroup .nook-knob-btn {
+    background-color: transparent;
+}
+#uiGroup .nook-knob-num {
+    color: #1d1d1f;
+}
+#uiGroup .nook-scroll-hint {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-timeline-track {
+    background-color: transparent;
+}
+#uiGroup .nook-timeline-base {
+    background-color: rgba(0, 0, 0, 0.112);
+}
+#uiGroup .nook-timeline-elapsed,
+#uiGroup .nook-timeline-total {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-more-row:hover {
+    background-color: rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nook-more-label {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-card-eyebrow {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-device-row-btn:hover {
+    background-color: rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nook-tray-mirror {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-tray-mirror-btn:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-tray-mirror-btn:active {
+    background-color: rgba(0, 0, 0, 0.128);
+}
+#uiGroup .nook-tray-mirror-icon {
+    color: rgba(0, 0, 0, 0.872);
+}
+#uiGroup .nook-tray-mirror-text {
+    color: rgba(0, 0, 0, 0.787);
+}
+#uiGroup .nook-tray-mirror-empty {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-scan-overlay {
+    background-color: rgba(255, 255, 255, 0.55);
+}
+#uiGroup .nook-scan-card {
+    background-color: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+#uiGroup .nook-scan-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-scan-close {
+    color: rgba(0, 0, 0, 0.745);
+}
+#uiGroup .nook-scan-close:hover {
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nook-scan-status {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-scan-empty {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-scan-row:hover {
+    background-color: rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nook-scan-row-icon {
+    color: rgba(0, 0, 0, 0.83);
+}
+#uiGroup .nook-scan-row-name {
+    color: #1d1d1f;
+}
+#uiGroup .nook-scan-row-lock {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-scan-row-sub {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-scan-entry {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.064);
+    border: 1px solid rgba(0, 0, 0, 0.112);
+}
+#uiGroup .nook-scan-entry:focus {
+    border: 1px solid rgba(101, 143, 214, 0.7);
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nook-scan-connect {
+    color: #ffffff;
+    background-color: rgba(101, 143, 214, 0.28);
+}
+#uiGroup .nook-scan-connect:hover {
+    background-color: rgba(101, 143, 214, 0.42);
+}
+#uiGroup .nook-tray-tooltip {
+    background-color: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: rgba(0, 0, 0, 0.932);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+#uiGroup .nook-topscroll {
+    background-color: transparent;
+}
+#uiGroup .nook-device-icon {
+    color: rgba(0, 0, 0, 0.745);
+}
+#uiGroup .nook-device-name {
+    color: #1d1d1f;
+}
+#uiGroup .nook-batt-track {
+    background-color: rgba(0, 0, 0, 0.112);
+}
+#uiGroup .nook-batt-fill {
+    background-color: #698bdb;
+}
+#uiGroup .nook-batt-low {
+    background-color: #b08651;
+}
+#uiGroup .nook-device-pct {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-device-badge-connected {
+    color: rgba(0, 0, 0, 0.872);
+}
+#uiGroup .nook-device-badge-paired {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-clock-digital {
+    color: #1d1d1f;
+}
+#uiGroup .nook-clock-date {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-loc-row {
+    color: rgba(0, 0, 0, 0.66);
+}
+#uiGroup .nook-weather-icon-btn {
+    background-color: rgba(0, 0, 0, 0.048);
+    color: rgba(0, 0, 0, 0.703);
+}
+#uiGroup .nook-weather-icon-btn:hover {
+    background-color: rgba(105, 139, 219, 0.18);
+    color: #eaf0ff;
+}
+#uiGroup .nook-temp {
+    color: #1d1d1f;
+}
+#uiGroup .nook-cond-icon {
+    color: #7c8dbd;
+}
+#uiGroup .nook-cond-text {
+    color: rgba(0, 0, 0, 0.745);
+}
+#uiGroup .nook-cond-hl {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-wx-stat {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-wx-icon {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-wx-label {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-wx-value {
+    color: #1d1d1f;
+}
+#uiGroup .nook-cam-view,
+#uiGroup .nook-studio-audio {
+    background-color: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+#uiGroup .nook-cam-placeholder,
+#uiGroup .nook-studio-audio-icon {
+    color: rgba(0, 0, 0, 0.405);
+}
+#uiGroup .nook-studio-picker {
+    background-color: rgba(0, 0, 0, 0.048);
+    border: 1px solid rgba(0, 0, 0, 0.064);
+    color: rgba(0, 0, 0, 0.872);
+}
+#uiGroup .nook-studio-picker:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-studio-picker-icon {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-studio-picker-caret {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-studio-rec {
+    background-color: rgba(0, 0, 0, 0.048);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: rgba(0, 0, 0, 0.872);
+}
+#uiGroup .nook-studio-rec:hover {
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nook-studio-rec-on {
+    background-color: rgba(232, 74, 74, 0.2);
+    border: 1px solid rgba(232, 74, 74, 0.55);
+    color: #ffd9d9;
+}
+#uiGroup .nook-studio-rec-dot {
+    background-color: #e84a4a;
+}
+#uiGroup .nook-studio-error {
+    color: rgba(0, 0, 0, 0.66);
+}
+#uiGroup .nook-calendar-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-calendar-date {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-calendar-day {
+    color: #698bdb;
+}
+#uiGroup .nook-calendar-event {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-calendar-start {
+    color: #1d1d1f;
+}
+#uiGroup .nook-calendar-end {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-calendar-event-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-calendar-event-location {
+    color: rgba(0, 0, 0, 0.592);
+}
+#uiGroup .nook-calendar-empty-icon {
+    color: rgba(105, 139, 219, 0.75);
+}
+#uiGroup .nook-calendar-empty-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-calendar-empty-sub {
+    color: rgba(0, 0, 0, 0.558);
+}
+#uiGroup .nook-alerts-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-alerts-badge {
+    background-color: #698bdb;
+    color: #0d0d10;
+}
+#uiGroup .nook-clear-btn {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-clear-btn:hover {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.056);
+}
+#uiGroup .nook-alert-card {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-alert-expandable:hover {
+    background-color: rgba(0, 0, 0, 0.064);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-alert-chevron {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-alert-accent {
+    background-color: rgba(105, 139, 219, 0.1);
+    border: 1px solid rgba(105, 139, 219, 0.28);
+}
+#uiGroup .nook-alert-badge {
+    color: #1d1d1f;
+}
+#uiGroup .nook-alert-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-alert-body {
+    color: rgba(0, 0, 0, 0.677);
+}
+#uiGroup .nook-alerts-more {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-alerts-empty-icon {
+    color: rgba(0, 0, 0, 0.405);
+}
+#uiGroup .nook-alerts-empty-title {
+    color: rgba(0, 0, 0, 0.787);
+}
+#uiGroup .nook-alerts-empty-sub {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-shelf-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-shelf-badge {
+    background-color: #698bdb;
+    color: #0d0d10;
+}
+#uiGroup .nook-shelf-add:hover {
+    background-color: rgba(0, 0, 0, 0.056);
+}
+#uiGroup .nook-shelf-row-name {
+    color: #1d1d1f;
+}
+#uiGroup .nook-shelf-row-size {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-shelf-action {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-shelf-action:hover {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-shelf-drop {
+    border: 2px dashed rgba(0, 0, 0, 0.128);
+    background-color: rgba(0, 0, 0, 0.016);
+}
+#uiGroup .nook-shelf-drop:hover {
+    border: 2px dashed rgba(0, 0, 0, 0.256);
+    background-color: rgba(0, 0, 0, 0.04);
+}
+#uiGroup .nook-shelf-drop-armed {
+    border: 2px dashed rgba(0, 0, 0, 0.4);
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nook-shelf-drop-over {
+    border: 2px solid rgba(0, 0, 0, 0.4);
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nook-shelf-drop-icon {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-shelf-drop-title {
+    color: rgba(0, 0, 0, 0.813);
+}
+#uiGroup .nook-shelf-drop-sub {
+    color: rgba(0, 0, 0, 0.507);
+}
+#uiGroup .nook-shelf-paste {
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nook-shelf-paste:hover {
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nn-seg-count {
+    color: rgba(0, 0, 0, 0.745);
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nn-shelf-chip {
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nn-shelf-tiers {
+    border: 2px solid transparent;
+}
+#uiGroup .nn-shelf-tiers.nook-shelf-drop-armed {
+    border: 2px dashed rgba(0, 0, 0, 0.4);
+    background-color: rgba(0, 0, 0, 0.032);
+}
+#uiGroup .nn-shelf-tiers.nook-shelf-drop-over {
+    border: 2px solid rgba(0, 0, 0, 0.4);
+    background-color: rgba(0, 0, 0, 0.072);
+}
+#uiGroup .nn-shelf-tile:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+#uiGroup .nn-shelf-cover {
+    background-color: rgba(0, 0, 0, 0.056);
+    border: 2px solid transparent;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+#uiGroup .nn-shelf-tile-selected .nn-shelf-cover {
+    border: 2px solid rgba(0, 0, 0, 0.68);
+}
+#uiGroup .nn-shelf-tile-selected .nn-shelf-tile-name {
+    color: #1d1d1f;
+}
+#uiGroup .nn-shelf-check {
+    color: #0d0d10;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+#uiGroup .nn-shelf-tile-name {
+    color: rgba(0, 0, 0, 0.745);
+}
+#uiGroup .nn-shelf-add-cover {
+    background-color: transparent;
+    border: 2px dashed rgba(0, 0, 0, 0.16);
+    box-shadow: none;
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nn-shelf-add:hover .nn-shelf-add-cover {
+    border: 2px dashed rgba(0, 0, 0, 0.32);
+    color: #1d1d1f;
+}
+#uiGroup .nn-shelf-ledge {
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(0, 0, 0, 0.16);
+    background-gradient-end: rgba(0, 0, 0, 0.04);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45);
+}
+#uiGroup .nn-shelf-detail {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+#uiGroup .nn-shelf-hint {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-share-box {
+    border-top: 1px solid rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nook-share-title {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-share-devlabel {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-share-sub {
+    color: rgba(0, 0, 0, 0.507);
+}
+#uiGroup .nook-share-status {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-wp-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-wp-subtitle {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-wp-gear {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-wp-gear:hover {
+    background-color: rgba(0, 0, 0, 0.064);
+    color: #1d1d1f;
+}
+#uiGroup .nook-wp-counter {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-wp-slit {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+#uiGroup .nook-wp-slit-ready {
+    background-color: transparent;
+}
+#uiGroup .nook-wp-tick {
+    background-color: #698bdb;
+}
+#uiGroup .nook-wp-empty-icon {
+    color: rgba(0, 0, 0, 0.422);
+}
+#uiGroup .nook-wp-empty-title {
+    color: rgba(0, 0, 0, 0.787);
+}
+#uiGroup .nook-wp-empty-sub {
+    color: rgba(0, 0, 0, 0.507);
+}
+#uiGroup .nook-card {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: none;
+}
+#uiGroup .nook-card-meta {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-dim {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-link {
+    color: rgba(0, 0, 0, 0.66);
+}
+#uiGroup .nook-link:hover {
+    color: #1d1d1f;
+}
+#uiGroup .nook-input {
+    color: #f4f4f6;
+    caret-color: #ffffff;
+    selected-color: #0d0d10;
+    selection-background-color: #7c8dbd;
+    background-color: rgba(0, 0, 0, 0.048);
+    border: 1px solid rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nook-input:hover {
+    background-color: rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nook-input:focus {
+    background-color: rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.224);
+}
+#uiGroup .nook-input StLabel.hint-text {
+    color: rgba(0, 0, 0, 0.448);
+}
+#uiGroup .nook-section-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-count-badge {
+    color: #0d0d10;
+}
+#uiGroup .nook-segmented {
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nook-segment {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-segment:hover {
+    color: #1d1d1f;
+}
+#uiGroup .nook-segment-active {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.112);
+}
+#uiGroup .nook-chip {
+    color: rgba(0, 0, 0, 0.762);
+    background-color: rgba(0, 0, 0, 0.048);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-chip:hover {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-pill-btn {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-pill-btn:hover {
+    background-color: rgba(0, 0, 0, 0.128);
+}
+#uiGroup .nook-empty-title {
+    color: rgba(0, 0, 0, 0.872);
+}
+#uiGroup .nook-empty-sub {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-danger {
+    color: #d17169;
+    background-color: rgba(245, 88, 88, 0.14);
+}
+#uiGroup .nook-mini-btn,
+#uiGroup .nook-round-btn {
+    color: rgba(0, 0, 0, 0.83);
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nook-mini-btn:hover,
+#uiGroup .nook-round-btn:hover {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nook-mini-btn-primary {
+    color: #0d0d10;
+}
+#uiGroup .nook-home-weather {
+    color: rgba(0, 0, 0, 0.915);
+    background-color: rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nook-home-weather:hover {
+    background-color: rgba(0, 0, 0, 0.088);
+}
+#uiGroup .nook-home-agenda {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-home-agenda:hover {
+    background-color: rgba(0, 0, 0, 0.056);
+}
+#uiGroup .nook-home-agenda-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-home-agenda-sub {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-home-empty {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-home-focus-time {
+    color: #1d1d1f;
+}
+#uiGroup .nook-home-art {
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nook-home-media-title {
+    color: #1d1d1f;
+}
+#uiGroup .nook-home-media-artist {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-add-btn {
+    color: #0d0d10;
+}
+#uiGroup .nook-task-row:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+#uiGroup .nook-task-row-compact:hover {
+    background-color: transparent;
+}
+#uiGroup .nook-task-check {
+    border: 1.5px solid rgba(0, 0, 0, 0.28);
+    color: #0d0d10;
+}
+#uiGroup .nook-task-check:hover {
+    border-color: rgba(0, 0, 0, 0.56);
+}
+#uiGroup .nook-task-text {
+    color: #1d1d1f;
+}
+#uiGroup .nook-task-done .nook-task-text {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nook-task-action {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nook-task-action:hover {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nook-task-delete:hover {
+    color: #d17169;
+}
+#uiGroup .nook-focus-time {
+    color: #1d1d1f;
+}
+#uiGroup .nook-focus-sub {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nook-focus-main {
+    color: #0d0d10;
+}
+#uiGroup .nook-cycle-dot {
+    background-color: rgba(0, 0, 0, 0.128);
+}
+#uiGroup .nook-notes-scroll {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-notes-entry {
+    color: #f0f0f3;
+    caret-color: #ffffff;
+    selected-color: #0d0d10;
+    selection-background-color: #7c8dbd;
+    background-color: transparent;
+    border: none;
+}
+#uiGroup .nook-notes-entry StLabel.hint-text {
+    color: rgba(0, 0, 0, 0.422);
+}
+#uiGroup .nook-wx-hour {
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid transparent;
+}
+#uiGroup .nook-wx-hour-label {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nook-wx-hour-now .nook-wx-hour-label {
+    color: #1d1d1f;
+}
+#uiGroup .nook-wx-hour-icon {
+    color: rgba(0, 0, 0, 0.915);
+}
+#uiGroup .nook-wx-hour-temp {
+    color: #1d1d1f;
+}
+#uiGroup .nn-alert-title {
+    color: #1d1d1f;
+}
+#uiGroup .nn-alert-track {
+    background-color: rgba(0, 0, 0, 0.144);
+}
+#uiGroup .nn-alert-fill {
+    background-color: #1d1d1f;
+}
+#uiGroup .nn-alert-value {
+    color: rgba(0, 0, 0, 0.787);
+}
+#uiGroup .nn-pill-sw-icon {
+    color: #c77c08;
+}
+#uiGroup .nn-pill-sw-time {
+    color: #c77c08;
+}
+#uiGroup .nn-pill-call-icon,
+#uiGroup .nn-pill-call-time {
+    color: #25a345;
+}
+#uiGroup .nn-call-face {
+    background-color: rgba(0, 0, 0, 0.112);
+}
+#uiGroup .nn-call-initials {
+    color: #1d1d1f;
+}
+#uiGroup .nn-call-face-icon {
+    color: #1d1d1f;
+}
+#uiGroup .nn-call-peek .nook-notif-peek-body {
+    color: rgba(37, 163, 69, 0.95);
+}
+#uiGroup .nn-call-peek.nn-call-muted .nook-notif-peek-body {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nn-call-peek .nook-notif-peek-title {
+    color: #1d1d1f;
+}
+#uiGroup .nn-call-btn {
+    color: #1d1d1f;
+}
+#uiGroup .nn-call-answer {
+    background-color: #30d158;
+}
+#uiGroup .nn-call-answer:hover {
+    background-color: #3ee066;
+}
+#uiGroup .nn-call-decline {
+    background-color: #ff453a;
+}
+#uiGroup .nn-call-decline:hover {
+    background-color: #ff5e55;
+}
+#uiGroup .nn-call-hide {
+    color: rgba(0, 0, 0, 0.872);
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nn-call-hide:hover {
+    background-color: rgba(0, 0, 0, 0.16);
+}
+#uiGroup .nn-pill-stat-cap {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nn-pill-awake {
+    color: #a88d07;
+}
+#uiGroup .nn-tile {
+    background-color: transparent;
+}
+#uiGroup .nn-tile:hover {
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nn-tile-ghost,
+#uiGroup .nn-tile-ghost:hover {
+    background-color: transparent;
+}
+#uiGroup .nn-tile-icon {
+    background-color: rgba(0, 0, 0, 0.072);
+    border: 1.5px solid transparent;
+    color: rgba(0, 0, 0, 0.915);
+}
+#uiGroup .nn-tile-label {
+    color: rgba(0, 0, 0, 0.813);
+}
+#uiGroup .nn-tile-badge {
+    background-color: rgba(0, 0, 0, 0.176);
+    color: #1d1d1f;
+}
+#uiGroup .nn-tile-count {
+    color: #000000;
+}
+#uiGroup .nn-search-icon {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nn-clip-card {
+    background-color: rgba(0, 0, 0, 0.044);
+    border: 1px solid rgba(0, 0, 0, 0.032);
+}
+#uiGroup .nn-clip-card:hover {
+    background-color: rgba(0, 0, 0, 0.068);
+}
+#uiGroup .nn-clip-card-pinned {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+#uiGroup .nn-clip-main {
+    background-color: transparent;
+}
+#uiGroup .nn-clip-text {
+    color: rgba(0, 0, 0, 0.915);
+}
+#uiGroup .nn-clip-code {
+    color: rgba(0, 0, 0, 0.898);
+}
+#uiGroup .nn-clip-kind {
+    color: rgba(0, 0, 0, 0.473);
+}
+#uiGroup .nn-clip-act {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nn-clip-act:hover {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nn-clip-off {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+#uiGroup .nn-clip-off-title {
+    color: rgba(0, 0, 0, 0.898);
+}
+#uiGroup .nn-lyrics-badge {
+    color: rgba(0, 0, 0, 0.575);
+    background-color: rgba(0, 0, 0, 0.056);
+}
+#uiGroup .nn-lyric {
+    color: rgba(0, 0, 0, 0.439);
+}
+#uiGroup .nn-lyric-d2 {
+    color: rgba(0, 0, 0, 0.286);
+}
+#uiGroup .nn-lyric-now {
+    color: #1d1d1f;
+}
+#uiGroup .nn-lyric-msg {
+    color: rgba(0, 0, 0, 0.66);
+}
+#uiGroup .nn-lyrics-plain-text {
+    color: rgba(0, 0, 0, 0.813);
+}
+#uiGroup .nn-lyrics-note {
+    color: rgba(0, 0, 0, 0.507);
+}
+#uiGroup .nook-cover {
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nook-cover-placeholder {
+    color: rgba(0, 0, 0, 0.388);
+}
+#uiGroup .nn-sw-time {
+    color: #1d1d1f;
+}
+#uiGroup .nn-sw-lap {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+#uiGroup .nn-sw-lap-delta {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nn-cc-card {
+    background-color: rgba(0, 0, 0, 0.052);
+}
+#uiGroup .nn-cc-circle {
+    color: rgba(0, 0, 0, 0.898);
+    background-color: rgba(0, 0, 0, 0.088);
+}
+#uiGroup .nn-cc-circle:hover {
+    background-color: rgba(0, 0, 0, 0.136);
+}
+#uiGroup .nn-cc-rowbtn:hover {
+    background-color: rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nn-cc-name {
+    color: #1d1d1f;
+}
+#uiGroup .nn-cc-sub {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nn-cc-chevron {
+    color: rgba(0, 0, 0, 0.448);
+}
+#uiGroup .nn-cc-shortcuts {
+    border-top: 1px solid rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nn-cc-tile:hover {
+    background-color: rgba(0, 0, 0, 0.076);
+}
+#uiGroup .nn-cc-tile-on {
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nn-cc-slider {
+    -barlevel-background-color: rgba(0, 0, 0, 0.08);
+    -barlevel-active-background-color: #698bdb;
+    -barlevel-overdrive-color: #c77c08;
+    color: transparent;
+}
+#uiGroup .nn-cc-slider-btn:hover {
+    background-color: rgba(0, 0, 0, 0.18);
+}
+#uiGroup .nn-cc-slider-icon {
+    color: #1d1d1f;
+}
+#uiGroup .nn-cc-slider-val {
+    color: rgba(0, 0, 0, 0.66);
+}
+#uiGroup .nn-cc-meter-name {
+    color: rgba(0, 0, 0, 0.813);
+}
+#uiGroup .nn-cc-track {
+    background-color: rgba(0, 0, 0, 0.096);
+}
+#uiGroup .nn-cc-fill {
+    background-color: #698bdb;
+}
+#uiGroup .nn-cc-meter-val {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nn-cc-net-icon {
+    color: rgba(0, 0, 0, 0.49);
+}
+#uiGroup .nn-cc-net-rate {
+    color: rgba(0, 0, 0, 0.745);
+}
+#uiGroup .nn-cc-edit {
+    color: rgba(0, 0, 0, 0.66);
+    background-color: rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nn-cc-edit:hover,
+#uiGroup .nn-cc-edit:focus {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.128);
+}
+#uiGroup .nn-edit-cell {
+    background-color: rgba(0, 0, 0, 0.08);
+    border: 1px solid transparent;
+}
+#uiGroup .nn-edit-cell:hover {
+    background-color: rgba(0, 0, 0, 0.112);
+}
+#uiGroup .nn-edit-cell:focus {
+    border-color: rgba(0, 0, 0, 0.32);
+}
+#uiGroup .nn-edit-off {
+    color: rgba(0, 0, 0, 0.532);
+    background-color: rgba(0, 0, 0, 0.024);
+    border-color: rgba(0, 0, 0, 0.064);
+}
+#uiGroup .nn-edit-off .nn-cc-name {
+    color: rgba(0, 0, 0, 0.575);
+}
+#uiGroup .nn-edit-drag,
+#uiGroup .nn-edit-drag:hover {
+    background-color: #ffffff;
+}
+#uiGroup .nn-edit-badge {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.192);
+}
+#uiGroup .nn-usage-card {
+    background-color: rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.048);
+}
+#uiGroup .nn-usage-name {
+    color: #1d1d1f;
+}
+#uiGroup .nn-usage-plan {
+    color: rgba(0, 0, 0, 0.787);
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nn-usage-label {
+    color: rgba(0, 0, 0, 0.83);
+}
+#uiGroup .nn-usage-pct {
+    color: #1d1d1f;
+}
+#uiGroup .nn-usage-bar {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nn-usage-reset {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nn-usage-note {
+    color: #bd842f;
+}
+#uiGroup .nn-usage-note-text {
+    color: #bd842f;
+}
+#uiGroup .nn-usage-empty-title {
+    color: rgba(0, 0, 0, 0.83);
+}
+#uiGroup .nn-head-battery {
+    color: rgba(0, 0, 0, 0.787);
+}
+#uiGroup .nn-head-date {
+    color: rgba(0, 0, 0, 0.787);
+}
+#uiGroup .nn-head-time {
+    color: #1d1d1f;
+}
+#uiGroup .nn-head-on {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.112);
+}
+#uiGroup .nn-pill-cover {
+    color: rgba(0, 0, 0, 0.745);
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nn-on {
+    color: #1d1d1f;
+    background-color: rgba(0, 0, 0, 0.128);
+}
+#uiGroup .nn-music-volume-btn {
+    color: rgba(0, 0, 0, 0.787);
+}
+#uiGroup .nn-music-slider {
+    -barlevel-background-color: rgba(0, 0, 0, 0.144);
+    -barlevel-active-background-color: rgba(0, 0, 0, 0.68);
+    color: #1d1d1f;
+}
+#uiGroup .nn-month-name {
+    color: #1d1d1f;
+}
+#uiGroup .nn-month-arrow {
+    color: rgba(0, 0, 0, 0.745);
+}
+#uiGroup .nn-month-arrow:hover,
+#uiGroup .nn-day:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+#uiGroup .nn-month-weekday {
+    color: rgba(0, 0, 0, 0.532);
+}
+#uiGroup .nn-day {
+    color: rgba(0, 0, 0, 0.915);
+}
+#uiGroup .nn-day-other {
+    color: rgba(0, 0, 0, 0.388);
+}
+#uiGroup .nn-day-picked {
+    background-color: rgba(0, 0, 0, 0.128);
+}
+#uiGroup .nn-day-today {
+    color: #0d0d10;
+}
+#uiGroup .nn-day-dot {
+    background-color: #1d1d1f;
+}
+#uiGroup .nn-alert-sub {
+    color: rgba(0, 0, 0, 0.66);
+}
+#uiGroup .nn-device {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+#uiGroup .nn-device-icon {
+    background-color: rgba(0, 0, 0, 0.072);
+}
+#uiGroup .nn-row-title {
+    color: #1d1d1f;
+}
+#uiGroup .nn-row-sub {
+    color: rgba(0, 0, 0, 0.618);
+}
+#uiGroup .nn-row-value {
+    color: rgba(0, 0, 0, 0.872);
+}
+#uiGroup .nn-meter {
+    background-color: rgba(0, 0, 0, 0.112);
+}

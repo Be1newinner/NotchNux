@@ -16,6 +16,7 @@ import St from 'gi://St';
 
 import { ProductivityStore, FOCUS_PRESETS, fmtCountdown } from '../helpers/productivity.js';
 import { FocusRing, AlbumArtDisc, BREAK_GREEN, accentHex, accentRgbStr } from '../helpers/widgets.js';
+import { inkHex, tone } from '../helpers/theme.js';
 import { addPressFeedback } from '../helpers/motion.js';
 import { fmt } from '../helpers/format.js';
 
@@ -172,7 +173,7 @@ export const ProductivityTabs = {
         let color = f.phase === 'break' ? BREAK_GREEN : null;
         this._pillFocusRing.set(f.progress, color, !f.running);
         this._pillFocusLabel.set_text(fmtCountdown(f.remainingMs));
-        this._pillFocusLabel.set_style(`color: ${f.phase === 'break' ? '#5bdb9e' : accentHex()};`);
+        this._pillFocusLabel.set_style(`color: ${f.phase === 'break' ? tone('#5bdb9e') : accentHex()};`);
     },
 
     // ------------------------------------------------------------ focus ↔ DND
@@ -705,7 +706,7 @@ export const ProductivityTabs = {
         let update = () => {
             let f = this._prod.focus;
             let breakTime = f.phase === 'break';
-            let accent = breakTime ? '#5bdb9e' : accentHex();
+            let accent = breakTime ? tone('#5bdb9e') : accentHex();
             ring.set(f.phase === 'idle' ? 0 : f.progress, breakTime ? BREAK_GREEN : null, f.phase !== 'idle' && !f.running);
             time.set_text(fmtCountdown(f.remainingMs));
             sub.set_text(f.phase === 'idle' ? 'ready when you are' : !f.running ? 'paused'
@@ -715,7 +716,7 @@ export const ProductivityTabs = {
             silence.set_style(f.silence ? `color: ${accentHex()}; border-color: rgba(${accentRgbStr()}, 0.45);` : null);
             for (let [min, b] of Object.entries(presetBtns)) {
                 let on = Number(min) === f.presetMin;
-                b.set_style(on ? `background-color: rgba(${accentRgbStr()}, 0.20); border-color: rgba(${accentRgbStr()}, 0.5); color: #fff;` : null);
+                b.set_style(on ? `background-color: rgba(${accentRgbStr()}, 0.20); border-color: rgba(${accentRgbStr()}, 0.5); color: ${inkHex()};` : null);
                 b.reactive = f.phase === 'idle';
                 b.opacity = f.phase === 'idle' || on ? 255 : 110;
             }

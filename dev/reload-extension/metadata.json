@@ -1,0 +1,6 @@
+{
+  "uuid": "notchnux-dev@local",
+  "name": "NotchNux live reload",
+  "description": "Developer helper: lets dev/reload.sh restart NotchNux with new code, without logging out. Not part of NotchNux itself.",
+  "shell-version": ["50", "51"]
+}

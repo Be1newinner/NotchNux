@@ -17,6 +17,8 @@ import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
+
+import { inkRgba, isLight, toneRgb } from './theme.js';
 import GLib from 'gi://GLib';
 import { logError } from './log.js';
 
@@ -36,6 +38,7 @@ export const AMBER = [0.910, 0.690, 0.416];     // #e8b06a
 export function setAccent(rgb) {
     if (!Array.isArray(rgb) || rgb.length < 3)
         return;
+    rgb = toneRgb(rgb);
     ACCENT[0] = rgb[0]; ACCENT[1] = rgb[1]; ACCENT[2] = rgb[2];
     // Lift each channel ~40% of the way toward white for the highlight tint.
     ACCENT2[0] = rgb[0] + (1 - rgb[0]) * 0.4;
@@ -55,7 +58,6 @@ export function accentRgbStr() {
     let to = c => Math.round(Math.max(0, Math.min(1, c)) * 255);
     return `${to(ACCENT[0])}, ${to(ACCENT[1])}, ${to(ACCENT[2])}`;
 }
-const TRACK = [1, 1, 1, 0.14];                   // faint ring track
 const FACE = [0.075, 0.075, 0.094];              // #131317 inner disc face
 
 function setSource(cr, rgb, a = 1) {
@@ -254,7 +256,7 @@ class Knob extends St.DrawingArea {
         // Track.
         cr.setLineWidth(6);
         cr.setLineCap(Cairo.LineCap.ROUND);
-        setSource(cr, TRACK);
+        setSource(cr, inkRgba(0.14));   // faint ring track
         cr.arc(c, c, r, start, start + sweep);
         cr.stroke();
 
@@ -315,20 +317,20 @@ class RingMeter extends St.DrawingArea {
         cr.setLineCap(Cairo.LineCap.ROUND);
 
         // Track ring.
-        setSource(cr, [1, 1, 1, 0.1]);
+        setSource(cr, inkRgba(0.1));
         cr.arc(c, c, r, 0, 2 * Math.PI);
         cr.stroke();
 
         // Value ring.
         if (this._value > 0.001) {
-            setSource(cr, this._color);
+            setSource(cr, toneRgb(this._color));
             cr.arc(c, c, r, start, start + 2 * Math.PI * this._value);
             cr.stroke();
         }
 
         // Inner face so the label sits on solid dark.
         cr.arc(c, c, r - 6, 0, 2 * Math.PI);
-        setSource(cr, FACE);
+        setSource(cr, isLight() ? [1, 1, 1] : FACE);
         cr.fill();
 
         cr.$dispose();
@@ -376,17 +378,17 @@ class FocusRing extends St.DrawingArea {
         let start = -Math.PI / 2;
         cr.setLineWidth(t);
         cr.setLineCap(Cairo.LineCap.ROUND);
-        setSource(cr, [1, 1, 1, 0.09]);
+        setSource(cr, inkRgba(0.09));
         cr.arc(c, c, r, 0, 2 * Math.PI);
         cr.stroke();
         if (this._value > 0.002) {
             let end = start + 2 * Math.PI * this._value;
-            setSource(cr, this._color ?? ACCENT, this._muted ? 0.45 : 1);
+            setSource(cr, toneRgb(this._color ?? ACCENT), this._muted ? 0.45 : 1);
             cr.arc(c, c, r, start, end);
             cr.stroke();
             if (s >= 40) {
                 cr.arc(c + Math.cos(end) * r, c + Math.sin(end) * r, t * 0.3, 0, 2 * Math.PI);
-                setSource(cr, [1, 1, 1], this._muted ? 0.5 : 0.95);
+                setSource(cr, inkRgba(this._muted ? 0.5 : 0.95));
                 cr.fill();
             }
         }

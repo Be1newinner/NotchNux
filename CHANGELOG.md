@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The notch turns light or dark with the rest of the desktop. Turn off "Match light and dark style" in Preferences to keep it dark.
+- The Tray has small shortcut icons under Wi-Fi and Bluetooth: Settings, Files, Terminal, Browser and Calculator. Edit mode also offers Monitor, Editor, Software, Hotspot and Airplane.
+- The Tray tab can be edited. Press the pencil at the bottom, then drag to arrange its buttons and sections, press the minus to remove one, or press a faded one to add it. New buttons to add: Keep Awake, Focus Timer, Record and Settings.
+- The Tray tab has a Dark Style tile. It switches the whole desktop between light and dark, like the switch in GNOME's Quick Settings.
+
+### Fixed
+
+- The notch closes after you pick something from one of its menus and leave the pointer outside. It used to stay open until you pointed at it again.
+- Night Light in the Tray warms the screen as soon as you press it. Outside its scheduled hours it used to change nothing you could see. Your own schedule comes back by itself.
+- CPU and memory in the pill are no longer cut off ("2…") when they reach two or three digits.
+
+### Changed
+
+- Hotspot and Airplane Mode no longer have rows in the Tray. Add them as shortcut icons in edit mode.
+- Silence is no longer in the Tray by default. Add it back in the Tray's edit mode.
+- The closed pill is only as wide as what it shows. Both sides used to be as wide as the wider one, to keep the clock centred, which left empty space.
+- The notch always opens on the Tray tab. It used to open on the tab you left. If Tray is turned off, it opens on the first tab in your order.
+
 ## [1.7.0] - 2026-12-29
 
 ### Changed: one header row, a smaller pill and a month calendar

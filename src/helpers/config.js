@@ -43,6 +43,59 @@ export const TAB_DEFS = [
     { id: 'devices',       label: 'Devices',  icon: 'audio-headphones-symbolic' }
 ];
 
+// The tab the notch opens on. If it is turned off, the first visible tab is
+// used instead.
+export const DEFAULT_TAB = 'system';
+
+// What the Tray tab can show, in the order its edit mode offers it.
+export const TRAY_TILES = [
+    { id: 'night',  label: 'Night Light', icon: 'night-light-symbolic' },
+    { id: 'dark',   label: 'Dark Style',  icon: 'dark-mode-symbolic' },
+    { id: 'shot',   label: 'Screenshot',  icon: 'camera-photo-symbolic' },
+    { id: 'lock',   label: 'Lock',        icon: 'system-lock-screen-symbolic' },
+    { id: 'dnd',    label: 'Silence',     icon: 'notifications-disabled-symbolic' },
+    { id: 'awake',  label: 'Keep Awake',  icon: 'preferences-desktop-screensaver-symbolic' },
+    { id: 'focus',  label: 'Focus Timer', icon: 'alarm-symbolic' },
+    { id: 'record', label: 'Record',      icon: 'media-record-symbolic' },
+    { id: 'settings', label: 'Settings',  icon: 'preferences-system-symbolic' },
+];
+export const DEFAULT_TRAY_TILES = ['night', 'dark', 'shot', 'lock'];
+// Small icons under Wi-Fi and Bluetooth. `apps` lists desktop files to try, the
+// first one installed wins; 'browser' stands for the default web browser.
+export const TRAY_SHORTCUTS = [
+    { id: 'settings', label: 'Settings',   icon: 'preferences-system-symbolic', apps: ['org.gnome.Settings.desktop'] },
+    { id: 'files',    label: 'Files',      icon: 'system-file-manager-symbolic', apps: ['org.gnome.Nautilus.desktop'] },
+    { id: 'terminal', label: 'Terminal',   icon: 'utilities-terminal-symbolic',
+        apps: ['org.gnome.Ptyxis.desktop', 'org.gnome.Console.desktop', 'org.gnome.Terminal.desktop'] },
+    { id: 'browser',  label: 'Browser',    icon: 'web-browser-symbolic', apps: ['browser'] },
+    { id: 'calc',     label: 'Calculator', icon: 'accessories-calculator-symbolic', apps: ['org.gnome.Calculator.desktop'] },
+    { id: 'monitor',  label: 'Monitor',    icon: 'utilities-system-monitor-symbolic',
+        apps: ['net.nokyan.Resources.desktop', 'org.gnome.SystemMonitor.desktop'] },
+    { id: 'editor',   label: 'Editor',     icon: 'accessories-text-editor-symbolic', apps: ['org.gnome.TextEditor.desktop'] },
+    { id: 'software', label: 'Software',   icon: 'system-software-install-symbolic',
+        apps: ['snap-store_snap-store.desktop', 'org.gnome.Software.desktop'] },
+    { id: 'hotspot',  label: 'Hotspot',    icon: 'network-wireless-hotspot-symbolic' },
+    { id: 'air',      label: 'Airplane',   icon: 'airplane-mode-symbolic' },
+];
+export const DEFAULT_TRAY_SHORTCUTS = ['settings', 'files', 'terminal', 'browser', 'calc'];
+export const TRAY_SECTIONS = [
+    { id: 'conn',       label: 'Connections', icon: 'network-wireless-symbolic' },
+    { id: 'tiles',      label: 'Buttons',     icon: 'view-app-grid-symbolic' },
+    { id: 'volume',     label: 'Volume',      icon: 'audio-volume-high-symbolic' },
+    { id: 'brightness', label: 'Brightness',  icon: 'display-brightness-symbolic' },
+    { id: 'devices',    label: 'Devices',     icon: 'audio-headphones-symbolic' },
+    { id: 'system',     label: 'System',      icon: 'power-profile-performance-symbolic' },
+    { id: 'topbar',     label: 'Top Bar',     icon: 'view-more-horizontal-symbolic' },
+];
+export const DEFAULT_TRAY_SECTIONS = TRAY_SECTIONS.map(s => s.id);
+
+// Known ids only, each once. An empty list is a valid choice; no list isn't.
+function cleanIds(list, defs, fallback) {
+    if (!Array.isArray(list))
+        return [...fallback];
+    return [...new Set(list)].filter(id => defs.some(d => d.id === id));
+}
+
 // Auto-enhancement strengths — the tuned defaults used when the user leaves
 // enhancement in 'auto' mode. Kept here (rather than only in wallpaper.js) so
 // that 'manual' sliders can start from the exact same numbers, and so config
@@ -162,6 +215,7 @@ export function blurPreset(id) {
 // Feature toggles exposed in settings. `id` is the stored key; `default`
 // is used when the config file has no opinion yet.
 export const FEATURE_DEFS = [
+    { id: 'matchStyle',        label: 'Match light and dark style', description: 'Turn the notch light or dark with the rest of the desktop. When off, it is always dark.', default: true },
     { id: 'showBattery',       label: 'Battery on pill',      description: 'Show the battery indicator on the collapsed pill.',        default: true },
     { id: 'pillBatteryPercent', label: 'Battery percentage on pill', description: 'Show the battery percentage next to the battery icon on the collapsed pill.', default: true },
     { id: 'showPrivacy',       label: 'Privacy indicators',   description: 'Show mic/camera in-use dots on the collapsed pill.',        default: true },
@@ -308,12 +362,18 @@ export class ConfigStore {
             // prefs process can render a picker for indicators it can't see
             // directly. Not user-authored; overwritten by the shell.
             trayMirrorItems: [],
+            // Buttons and sections of the Tray tab, in order.
+            trayTiles: [...DEFAULT_TRAY_TILES],
+            traySections: [...DEFAULT_TRAY_SECTIONS],
+            trayShortcuts: [...DEFAULT_TRAY_SHORTCUTS],
             // Shortcuts beside Home in the header: up to MAX_PINNED kept,
             // the first pinnedMax shown.
             pinnedTabs: [...DEFAULT_PINNED],
             pinnedMax: DEFAULT_PINNED_MAX,
             // Keep Awake survives a lock/unlock (the extension is re-enabled).
             keepAwake: false,
+            // The user's Night Light schedule while it was started early.
+            nightKept: null,
             // Music tab shows synced lyrics in place of the vinyl + knob.
             musicLyrics: false,
             // Opening time, and how long the pointer rests before opening.
@@ -520,6 +580,16 @@ export class ConfigStore {
         this._save();
     }
 
+    get nightKept() {
+        let k = this._data.nightKept;
+        return k && ['from', 'to', 'start', 'begins'].every(n => Number.isFinite(k[n])) ? k : null;
+    }
+    setNightKept(kept) {
+        this._refresh();
+        this._data.nightKept = kept;
+        this._save();
+    }
+
     get motionMs() {
         return clampMs(this._data.motionMs, MOTION_RANGE);
     }
@@ -556,6 +626,39 @@ export class ConfigStore {
     setFeatureEnabled(id, enabled) {
         this._refresh();
         this._data.features[id] = !!enabled;
+        this._save();
+    }
+
+    // ---- Tray layout (edited in the Tray tab itself) ----
+    get trayTiles() {
+        return cleanIds(this._data.trayTiles, TRAY_TILES, DEFAULT_TRAY_TILES);
+    }
+    setTrayTiles(ids) {
+        this._refresh();
+        this._data.trayTiles = cleanIds(ids, TRAY_TILES, DEFAULT_TRAY_TILES);
+        this._save();
+    }
+    get traySections() {
+        return cleanIds(this._data.traySections, TRAY_SECTIONS, DEFAULT_TRAY_SECTIONS);
+    }
+    setTraySections(ids) {
+        this._refresh();
+        this._data.traySections = cleanIds(ids, TRAY_SECTIONS, DEFAULT_TRAY_SECTIONS);
+        this._save();
+    }
+    get trayShortcuts() {
+        return cleanIds(this._data.trayShortcuts, TRAY_SHORTCUTS, DEFAULT_TRAY_SHORTCUTS);
+    }
+    setTrayShortcuts(ids) {
+        this._refresh();
+        this._data.trayShortcuts = cleanIds(ids, TRAY_SHORTCUTS, DEFAULT_TRAY_SHORTCUTS);
+        this._save();
+    }
+    resetTray() {
+        this._refresh();
+        this._data.trayTiles = [...DEFAULT_TRAY_TILES];
+        this._data.traySections = [...DEFAULT_TRAY_SECTIONS];
+        this._data.trayShortcuts = [...DEFAULT_TRAY_SHORTCUTS];
         this._save();
     }
 

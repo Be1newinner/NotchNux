@@ -30,15 +30,16 @@ import { springTo, addPressFeedback } from '../helpers/motion.js';
 import { PILL_HEIGHT } from '../helpers/island.js';
 import { fmtCountdown } from '../helpers/productivity.js';
 import { accentHex, accentRgbStr } from '../helpers/widgets.js';
+import { inkHex, tone } from '../helpers/theme.js';
 import { logError, logDebug } from '../helpers/log.js';
 
-// Dark-mode system colours: the surface is always black.
+// System colours, darkened on the light island.
 export const SYS = {
-    orange: '#ff9f0a',
-    green: '#30d158',
-    red: '#ff453a',
-    yellow: '#ffd60a',
-    blue: '#0a84ff',
+    get orange() { return tone('#ff9f0a'); },
+    get green() { return tone('#30d158'); },
+    get red() { return tone('#ff453a'); },
+    get yellow() { return tone('#ffd60a'); },
+    get blue() { return tone('#0a84ff'); },
 };
 
 const ALERT_MIN_WIDTH = 280;
@@ -294,7 +295,7 @@ export const LedgeFeatures = {
     },
 
     _paintAlert(a) {
-        let color = a.color ?? '#ffffff';
+        let color = a.color ?? inkHex();
         if (a.gicon) {
             try {
                 this._alertIcon.set_gicon(a.gicon);
@@ -492,7 +493,7 @@ export const LedgeFeatures = {
         } catch (e) {}
         let iconName = names[0] ?? '';
         let title = label || 'Level';
-        let color = '#ffffff';
+        let color = inkHex();
         if (/audio-volume|audio-speakers|audio-headphones/.test(iconName)) {
             title = 'Volume';
         } else if (/keyboard-brightness/.test(iconName)) {
@@ -788,6 +789,7 @@ export const LedgeFeatures = {
             let col = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, y_align: Clutter.ActorAlign.CENTER, style_class: 'nn-pill-stat' });
             col.add_child(new St.Label({ text: name, style_class: 'nn-pill-stat-cap' }));
             let v = new St.Label({ text: '–', style_class: 'nn-pill-stat-val' });
+            v.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
             col.add_child(v);
             this._pillStatsBox.add_child(col);
             return v;
@@ -814,6 +816,19 @@ export const LedgeFeatures = {
         }
     },
 
+    // Both numbers always have room for "100%", so none is ever cut off and the
+    // pill keeps its width while they change.
+    _reserveStatWidth() {
+        if (!this._pillStatsBox.get_stage())
+            return;
+        let layout = this._pillCpuLabel.clutter_text.get_layout().copy();
+        layout.set_text('100%', -1);
+        let width = layout.get_pixel_size()[0] + 1;
+        this._pillCpuLabel.width = this._pillMemLabel.width = width;
+        if (!this.isExpanded)
+            this._syncPillWidth();
+    },
+
     _startStatsTimer() {
         if (this._statsId)
             return;
@@ -826,6 +841,7 @@ export const LedgeFeatures = {
             this._pillCpuLabel.set_style(`color: ${statColor(cpu)};`);
             this._pillMemLabel.set_text(`${mem}%`);
             this._pillMemLabel.set_style(`color: ${statColor(mem)};`);
+            this._reserveStatWidth();
         };
         tick();
         this._statsId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, STATS_INTERVAL_S, () => {
@@ -979,6 +995,7 @@ export const LedgeFeatures = {
             Main.uiGroup.add_child(this._pillMenu.actor);
             this._pillMenu.close();
             this._pillMenuManager.addMenu(this._pillMenu);
+            this._closeAfterMenu(this._pillMenu);
             this._pillMenu.connect('open-state-changed', (m, open) => {
                 if (!open)
                     this._updateTuck();

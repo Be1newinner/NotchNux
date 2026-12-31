@@ -37,7 +37,7 @@ A new notification turns the pill into a banner with its action buttons. An inco
 | Calendar | Shows a month grid beside the chosen day's events from GNOME Online Accounts. A dot marks each day with events. |
 | Alerts | Lists your notifications. |
 | Shelf | Holds files you drop, pick or paste, so you can copy, open or send them. The Clipboard view keeps the last 20 copied texts once you turn it on. |
-| Tray | Has switches for Wi-Fi, Bluetooth, hotspot, airplane mode, Silence and Night Light, sliders for volume and brightness, device batteries, and CPU, memory, disk and network use. |
+| Tray | Has switches for Wi-Fi, Bluetooth, Night Light and Dark Style, small icons that open apps such as Settings and Files, sliders for volume and brightness, device batteries, and CPU, memory, disk and network use. Press the pencil to arrange, add or remove its buttons, shortcuts and sections. Hotspot and airplane mode are among the shortcuts you can add. |
 | Phone calls | Shows the caller with Decline and Answer buttons. See [Phone calls](#phone-calls) for what your phone needs. |
 | Devices | Lists connected accessories and their batteries. |
 | Apps | Shows how long each app had the focus today, over 7 days or over 30 days. It is off by default. |
@@ -45,6 +45,8 @@ A new notification turns the pill into a banner with its action buttons. An inco
 | Studio | Shows your webcam and records video or audio. |
 | Wallpaper | Lets you scroll through a folder of wallpapers. It can also change the wallpaper on a timer. |
 | Island alerts | Shows volume, brightness, charging, low battery, headphones and events that start in 5 minutes. |
+
+The notch opens on the Tray tab. If you turn Tray off, it opens on the first tab in your order.
 
 The header holds Home and one to eight shortcuts. The grid button opens everything else. Hold a tile in the grid to choose your shortcuts.
 
@@ -226,6 +228,10 @@ To send a change:
 1. Fork the repository and create a branch.
 2. Test your change in a separate GNOME Shell window.
 3. Open a pull request that says what you changed and why.
+
+To see changes on your own desktop without logging out each time, run `dev/reload.sh --setup` once and log out and back in. After that, `dev/reload.sh` installs your working copy and restarts the notch with it. If the new code fails to load, the previous version keeps running. Each reload uses a little memory until you next log out. `dev/reload.sh --remove` takes it away.
+
+Colours in `stylesheet.css` are for the dark notch. `dev/make-light.py` makes the light ones, in `src/light.css`; run it after changing a colour (`dev/reload.sh` does it for you).
 
 Run `./pack.sh` to build the zip for [extensions.gnome.org](https://extensions.gnome.org/upload/). It writes the file to `dist/`.
 

@@ -23,26 +23,26 @@ import { FileDropBridge } from './helpers/filedrop.js';
 import { WallpaperHelper } from './helpers/wallpaper.js';
 import { SlitDeck } from './helpers/slitdeck.js';
 import { Vinyl, AlbumArtDisc, AnalogClock, EqBars, CameraView, ACCENT, setAccent, accentHex, accentRgbStr } from './helpers/widgets.js';
-import { TAB_DEFS, FEATURE_DEFS, blurPreset } from './helpers/config.js';
+import { TAB_DEFS, DEFAULT_TAB, FEATURE_DEFS, blurPreset } from './helpers/config.js';
 import { fmt } from './helpers/format.js';
-import { GlassBackdrop, ISLAND_RGB, createShoulder, shoulderFor, SHOULDER_SIZE, PILL_HEIGHT } from './helpers/island.js';
+import { NightLight } from './helpers/nightlight.js';
+import { setLight, isLight, islandRgb, inkHex, tone } from './helpers/theme.js';
+import { GlassBackdrop, createShoulder, shoulderFor, SHOULDER_SIZE, PILL_HEIGHT } from './helpers/island.js';
 import { springTo, stopSpring, addPressFeedback } from './helpers/motion.js';
 import { coverTint } from './helpers/covertint.js';
 import { installProductivity } from './tabs/productivity.js';
 import { installLedge } from './tabs/ledge.js';
 import { installTray } from './tabs/tray.js';
+import { installTrayEdit } from './tabs/trayedit.js';
 import { installPhone } from './tabs/phone.js';
 import { installUsage } from './tabs/usage.js';
 import { installApps } from './tabs/apps.js';
 import { logError } from './helpers/log.js';
 
 // Configuration constants
-// The collapsed pill hugs its content with the clock dead centre: both sides
-// get the width of the wider one. This floor only applies before the pill is
-// on the stage and can be measured.
+// The collapsed pill hugs its content. This width only applies before the pill
+// is on the stage and can be measured.
 const PILL_WIDTH = 132;
-// Space between the clock and whatever sits beside it.
-const PILL_GAP = 8;
 // Longest song title the pill shows before it scrolls.
 const PILL_TITLE_MAX = 170;
 
@@ -94,11 +94,16 @@ export const NotchNux = GObject.registerClass({
         // Load persisted preferences and apply the accent colour before any
         // Cairo widget draws, so the very first render uses the user's colour.
         this._config = config;
-        setAccent(this._config.accentRgb);
+        this._syncTheme();
+        this._night = new NightLight({
+            load: () => this._config.nightKept,
+            save: kept => this._writeConfig(c => c.setNightKept(kept)),
+            onChange: () => this._queueTrayCardsRefresh(),
+        });
         this.isExpanded = false;
         this._isExpanding = false;
         this._pointerInside = false;
-        this._activeTab = null;   // _buildDashboard picks the first visible tab
+        this._activeTab = null;   // _buildDashboard picks the default tab
         this._selectedCalendarDate = new Date();
         this._selectedCalendarDate.setHours(0, 0, 0, 0);
         this._calendarServerEvents = new Map();
@@ -516,6 +521,13 @@ export const NotchNux = GObject.registerClass({
         // disposed then, and touching them only spams "already disposed".
         // The process is exiting, so stop our own sources and skip those.
         let shellGone = !this._disabling;
+        this._night.destroy();
+        if (this._themeSyncId) {
+            GLib.Source.remove(this._themeSyncId);
+            this._themeSyncId = 0;
+        }
+        if (!shellGone)
+            this._loadLightStyles(false);
         this._releaseKeyboard();
         if (!shellGone)
             this._closeScanOverlay();
@@ -819,9 +831,8 @@ export const NotchNux = GObject.registerClass({
         this._pillTitleTrack.add_child(this._pillTitle2);
         this._pillTitleClip.add_child(this._pillTitleTrack);
         // --- Center zone: clock ---
-        // The clock sits between two spacers. _balancePillClock gives the
-        // lighter side's spacer the difference, so the clock stays centred
-        // whatever is beside it.
+        // The clock sits between two spacers. They have no width of their own:
+        // they only share out what is left over while the pill changes width.
         this._pillClockLeftSpacer = new St.Widget({ x_expand: true });
         this._pill.add_child(this._pillClockLeftSpacer);
 
@@ -1189,9 +1200,9 @@ export const NotchNux = GObject.registerClass({
         this._dashboard.add_child(headerWrap);
         this._dashboard.add_child(this._contentContainer);
 
-        // Keep the current tab across rebuilds; otherwise start on the first.
+        // Keep the current tab across rebuilds; otherwise start on the default.
         if (!this._tabOrder.includes(this._activeTab) && this._activeTab !== 'launcher')
-            this._activeTab = this._tabOrder[0];
+            this._activeTab = this._defaultTab();
         this._tabButtons[this._activeTab]?.add_style_class_name('notchnux-tab-btn-active');
         this._syncRail();
     }
@@ -1308,6 +1319,7 @@ export const NotchNux = GObject.registerClass({
         Main.uiGroup.add_child(this._moreMenu.actor);
         this._moreMenu.close();
         this._moreMenuManager.addMenu(this._moreMenu);
+        this._closeAfterMenu(this._moreMenu);
 
         let settings = new PopupMenu.PopupImageMenuItem('NotchNux Settings…', 'preferences-system-symbolic');
         settings.connect('activate', () => {
@@ -1746,6 +1758,50 @@ export const NotchNux = GObject.registerClass({
         }
     }
 
+    // Light or dark, like the rest of the desktop (the system's Dark Style),
+    // unless "Match light and dark style" is off: then always dark.
+    _syncTheme() {
+        let first = this._themeLight === undefined;
+        let light = this._config.isFeatureEnabled('matchStyle') &&
+            this._interfaceSettings().get_string('color-scheme') !== 'prefer-dark';
+        if (light === this._themeLight)
+            return;
+        this._themeLight = light;
+        setLight(light);
+        setAccent(this._config.accentRgb);
+        this._loadLightStyles(light);
+        if (first) {
+            this._interfaceSettings().connectObject('changed::color-scheme', () => this._queueThemeSync(), this);
+            return;
+        }
+        this._applyBlur();
+        for (let sh of this._shoulders)
+            sh.queue_repaint();
+        this._pillFocusRing?.queue_repaint();
+        this._tickPillFocus();
+        this._applyAccentStyles();
+        this._invalidateAllTabs();
+    }
+
+    // Not at once: the change can come from a press on the Tray's own Dark
+    // Style button, which this redraws.
+    _queueThemeSync() {
+        this._themeSyncId ||= GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
+            this._themeSyncId = 0;
+            this._syncTheme();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // src/light.css goes on top of the normal stylesheet.
+    _loadLightStyles(on) {
+        let file = Gio.File.new_for_uri(import.meta.url).get_parent().get_child('light.css');
+        let theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
+        theme.unload_stylesheet(file);
+        if (on)
+            theme.load_stylesheet(file);
+    }
+
     // The stylesheet paints selected/active chrome in a fixed blue. To honour
     // the user's accent we override just that spot with an inline style built
     // from the current ACCENT. Inline style wins over the style class, so this
@@ -1754,7 +1810,7 @@ export const NotchNux = GObject.registerClass({
     _applyAccentStyles() {
         // The collapsed pill's EQ bars are built once, so recolour them live.
         if (this._pillEq)
-            this._pillEq.setColor(this._musicTint);
+            this._pillEq.setColor(tone(this._musicTint));
         // Keep the Alerts tab count pill in sync with the new accent.
         this._updateTabCountBadge();
     }
@@ -1853,7 +1909,7 @@ export const NotchNux = GObject.registerClass({
         let radius = this._radiusFlight?.r ?? this._islandRadius();
         if (this._radiusFlight)
             this._shownRadius = radius;
-        let fill = this._skinFill ?? `rgb(${ISLAND_RGB.join(', ')})`;
+        let fill = this._skinFill ?? `rgb(${islandRgb().join(', ')})`;
         let style = `background-color: ${fill}; border-radius: 0 0 ${radius}px ${radius}px;`;
         if (this._skin.get_style() !== style)
             this._skin.set_style(style);
@@ -1921,8 +1977,11 @@ export const NotchNux = GObject.registerClass({
         }
 
         let p = blurPreset(cfg.preset);
-        this._glass.setBlur(this.isExpanded ? cfg.expandedRadius : cfg.collapsedRadius, p.brightness);
-        this._skinFill = `rgba(${p.tint}, ${p.alpha})`;
+        // The light island needs more tint: dark text has to stay readable
+        // over a dark window.
+        this._glass.setBlur(this.isExpanded ? cfg.expandedRadius : cfg.collapsedRadius, isLight() ? 1 : p.brightness);
+        this._skinFill = isLight()
+            ? `rgba(${islandRgb().join(', ')}, ${Math.max(0.74, p.alpha)})` : `rgba(${p.tint}, ${p.alpha})`;
         this._paintSkin();
         // The shoulders are solid; on glass they would read as two dark tabs.
         for (let sh of this._shoulders)
@@ -2111,6 +2170,10 @@ export const NotchNux = GObject.registerClass({
         if (tab === 'system') {
             this._closeScanOverlay();
             this._system.stopSysPolling();
+            if (this._trayEdit) {
+                this._trayEdit = false;
+                this._markTabDirty('system');
+            }
         }
         if (tab === 'launcher')
             this._launcherEdit = false;
@@ -2725,15 +2788,14 @@ export const NotchNux = GObject.registerClass({
         return { left, right, center, spacing };
     }
 
-    // Collapsed pill width: the clock, plus twice the wider side.
+    // Collapsed pill width: what it shows, and nothing more.
     _pillWidth() {
         // Preferred widths need a theme node, which needs the stage.
         if (!this._pillClock?.get_stage()) return PILL_WIDTH;
         let { left, right, center, spacing } = this._pillSides();
-        let side = Math.max(left, right);
-        let gap = side > 0 ? PILL_GAP : 0;
+        let spacers = [this._pillClockLeftSpacer, this._pillClockRightSpacer].filter(s => s.visible).length;
         let padding = this._pill.get_theme_node().get_horizontal_padding();
-        return Math.ceil(center + 2 * (side + gap + spacing) + padding);
+        return Math.ceil(left + center + right + spacers * spacing + padding);
     }
 
     // Animate the collapsed pill to its current target width, keeping it centred
@@ -2745,7 +2807,7 @@ export const NotchNux = GObject.registerClass({
         if (!this.get_stage()) return;
         let monitor = Main.layoutManager.primaryMonitor;
         if (!monitor) return;
-        this._balancePillClock();
+        this._syncPillSpacers();
         // An alert or the tucked strip owns the geometry right now; the pill
         // gets its width back when they let go.
         if (this.isExpanded || this._peekActive || this._alertShowing || this._tucked)
@@ -2755,13 +2817,13 @@ export const NotchNux = GObject.registerClass({
         springTo(this, { x: targetX, width }, { duration: 380, damping: 1 });
     }
 
-    _balancePillClock() {
+    // Drop the spacer on a side with nothing in it, so that side has no gap
+    // beyond the pill's own padding. With both sides empty, both stay.
+    _syncPillSpacers() {
         if (!this._pillClock?.get_stage()) return;
         let { left, right } = this._pillSides();
-        let side = Math.max(left, right);
-        let gap = side > 0 ? PILL_GAP : 0;
-        this._pillClockLeftSpacer.set_width(side - left + gap);
-        this._pillClockRightSpacer.set_width(side - right + gap);
+        this._pillClockLeftSpacer.visible = left > 0 || right === 0;
+        this._pillClockRightSpacer.visible = right > 0 || left === 0;
     }
 
     // Marquee: if the title overflows its clip, scroll it left in a seamless
@@ -2982,8 +3044,8 @@ export const NotchNux = GObject.registerClass({
 
     // Seek bar and bars take the cover's colour, or the accent without one.
     _tintMediaTab() {
-        this._mediaUi?.eq.setColor(this._musicTint);
-        this._timelineFill?.set_style(`background-color: ${this._musicTint ?? accentHex()};`);
+        this._mediaUi?.eq.setColor(tone(this._musicTint));
+        this._timelineFill?.set_style(`background-color: ${tone(this._musicTint) ?? accentHex()};`);
     }
 
     // Switch the Music tab between the player and lyrics views, remembering
@@ -4277,6 +4339,7 @@ export const NotchNux = GObject.registerClass({
         Main.uiGroup.add_child(menu.actor);
         menu.actor.hide();
         this._studioMenus.push(menu);
+        this._closeAfterMenu(menu);
         for (let dev of devices) {
             let item = new PopupMenu.PopupMenuItem(dev.name);
             if (current && dev.id === current.id)
@@ -4438,6 +4501,9 @@ export const NotchNux = GObject.registerClass({
     // React to a feature toggle without needing a shell restart where possible.
     _onFeatureToggled(id, on) {
         switch (id) {
+            case 'matchStyle':
+                this._syncTheme();
+                break;
             case 'weatherAutoRefresh':
                 if (on) this._startWeatherRefresh();
                 else this._stopWeatherRefresh();
@@ -5049,7 +5115,7 @@ export const NotchNux = GObject.registerClass({
             // Follow the accent (CSS hardcodes blue); light when the Alerts tab
             // is the active one, matching the .notchnux-tab-btn-active override.
             let active = this._activeTab === 'notifications';
-            this._tabCountBadge.set_style(active ? 'background-color: #eaf0ff; color: #0d0d10;'
+            this._tabCountBadge.set_style(active ? `background-color: ${inkHex()}; color: ${isLight() ? '#ffffff' : '#0d0d10'};`
                                                  : `background-color: ${accentHex()}; color: #0d0d10;`);
             this._tabCountBadge.visible = true;
         } else {
@@ -6110,17 +6176,32 @@ export const NotchNux = GObject.registerClass({
         this._dropHold = false;
         this._dropUi = null;
         this._syncDropZoneState();
-        if (!this.isExpanded)
+        // Linger a little after a drop so the new file is seen landing.
+        this._closeIfPointerLeft(dropped ? 1600 : 400);
+    }
+
+    // The pointer leaving is ignored while something holds the notch open (a
+    // menu, a file drag). Call this when that ends: no new leave event comes
+    // if the pointer is already outside.
+    _closeIfPointerLeft(delay) {
+        if (this._destroyed || !this.isExpanded)
             return;
         this._pointerInside = this._pointerIsOverWidget();
         if (this._pointerInside || this._collapseTimeoutId)
             return;
-        // Linger a little after a drop so the new file is seen landing.
-        this._collapseTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, dropped ? 1600 : 400, () => {
+        this._collapseTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
             this._collapseTimeoutId = null;
-            if (!this._pointerInside && this.isExpanded && !this._anyOwnedMenuOpen() && !this._dropHold && !this._kbGrab)
+            if (!this._pointerInside && this.isExpanded && !this._anyOwnedMenuOpen() && !this._dropHold && !this._kbGrab && !this._trayEdit)
                 this.collapse();
             return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // For every menu of ours: time to come back from it, then close.
+    _closeAfterMenu(menu) {
+        menu.connect('open-state-changed', (m, open) => {
+            if (!open)
+                this._closeIfPointerLeft(600);
         });
     }
 
@@ -6227,6 +6308,7 @@ export const NotchNux = GObject.registerClass({
         Main.uiGroup.add_child(menu.actor);
         menu.actor.hide();
         this._studioMenus.push(menu);
+        this._closeAfterMenu(menu);
         for (let d of devices) {
             let item = new PopupMenu.PopupMenuItem(d.name);
             item.connect('activate', () => this._sendShelfFiles(d, paths));
@@ -6565,11 +6647,12 @@ export const NotchNux = GObject.registerClass({
             // or a click-outside will close things.
             // Typing in one of our fields: only an outside click (or Escape)
             // closes the notch, never a stray pointer move.
-            // Mid file-drag the notch stays open until the drag ends.
-            if (this.isExpanded && !this._collapseTimeoutId && !this._anyOwnedMenuOpen() && !this._kbGrab && !this._dropHold) {
+            // Mid file-drag the notch stays open until the drag ends, and
+            // while the Tray is being edited until a click outside.
+            if (this.isExpanded && !this._collapseTimeoutId && !this._anyOwnedMenuOpen() && !this._kbGrab && !this._dropHold && !this._trayEdit) {
                 this._collapseTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => {
                     this._collapseTimeoutId = null;
-                    if (!this._pointerInside && this.isExpanded && !this._anyOwnedMenuOpen() && !this._dropHold)
+                    if (!this._pointerInside && this.isExpanded && !this._anyOwnedMenuOpen() && !this._dropHold && !this._trayEdit)
                         this.collapse();
                     return GLib.SOURCE_REMOVE;
                 });
@@ -6867,7 +6950,7 @@ export const NotchNux = GObject.registerClass({
         // after it has sat untouched for a while (see _updateTuck), never the
         // moment the pointer drifts off the dashboard.
         this._tucked = false;
-        this._balancePillClock();
+        this._syncPillSpacers();
         this._refreshLive();
         springTo(this, this._restGeometry(), { duration: this._pace(450), damping: 1 });
         if (!this._nnSpring)
@@ -6878,10 +6961,26 @@ export const NotchNux = GObject.registerClass({
             if (!this.isExpanded) {
                 this._promoteAlert();
                 this._updateTuck();
+                this._resetToDefaultTab();
                 this._freeClosedTabs();
             }
             return GLib.SOURCE_REMOVE;
         });
+    }
+
+    _defaultTab() {
+        return this._tabOrder.includes(DEFAULT_TAB) ? DEFAULT_TAB : this._tabOrder[0];
+    }
+
+    // Runs once the notch has closed, so the next open starts on the default
+    // tab. Doing it here rather than in expand() leaves alone the callers that
+    // pick a tab themselves (file drops, notifications) and a quick reopen.
+    _resetToDefaultTab() {
+        let tab = this._defaultTab();
+        if (tab === this._activeTab)
+            return;
+        this._switchTab(tab);
+        this._animateRail(tab, { instant: true });
     }
 
     // These tabs are built again each time they show, so what they hold
@@ -6977,6 +7076,7 @@ export const NotchNux = GObject.registerClass({
         if (this._destroyed) return;
         let date = new Date();
         this._checkEventHeadsUp?.();
+        this._night.tick();
         this._pillClock.set_text(pillClockText(date, this._config.isFeatureEnabled('pillDate')));
         this._headDate.set_text(fmt(date, HEAD_DATE_FMT));
         this._headTime.set_text(fmt(date, PILL_TIME_FMT));
@@ -7003,7 +7103,7 @@ export const NotchNux = GObject.registerClass({
 
         // The clock string ("16 Thu · 3:09 PM") and battery % ("9%"→"100%") both
         // change the content width, so the collapsed pill must resize to keep the
-        // clock un-truncated. _applyPillWidth re-measures and re-balances, but
+        // clock un-truncated. _applyPillWidth re-measures, but
         // only bother easing when the target actually moved, so we don't kick off
         // a width tween on every idle second.
         if (!this.isExpanded)
@@ -7012,15 +7112,14 @@ export const NotchNux = GObject.registerClass({
 
     // Re-apply the collapsed pill's content-sized width if it has drifted from
     // the current width (e.g. clock text or battery % changed). Cheap no-op when
-    // nothing moved. Always keeps the clock centred via _applyPillWidth.
+    // nothing moved.
     _syncPillWidth() {
         if (!this.get_stage()) return;
         if (this._alertShowing || this._tucked || this._peekActive) return;
+        this._syncPillSpacers();
         let target = this._pillWidth();
         if (Math.abs(this.get_width() - target) > 1)
             this._applyPillWidth();
-        else
-            this._balancePillClock();
     }
 });
 
@@ -7030,3 +7129,4 @@ installPhone(NotchNux.prototype);
 installUsage(NotchNux.prototype);
 installApps(NotchNux.prototype);
 installTray(NotchNux.prototype);
+installTrayEdit(NotchNux.prototype);

@@ -18,9 +18,8 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import { makeShaderEffect } from './shadereffect.js';
+import { islandRgb } from './theme.js';
 
-// Solid island fill. The shoulders are painted in Cairo and must match it.
-export const ISLAND_RGB = [0, 0, 0];
 // Collapsed pill height (the alert bar is a few px taller).
 export const PILL_HEIGHT = 32;
 // Box each shoulder is drawn in, and the flare actually drawn: small on the
@@ -91,7 +90,7 @@ export function createShoulder(side) {
     };
     area.connect('repaint', () => {
         let cr = area.get_context();
-        let [r, g, b] = ISLAND_RGB;
+        let [r, g, b] = islandRgb();   // matches the island's own fill
         cr.setSourceRGBA(r / 255, g / 255, b / 255, 1);
         if (side < 0) {
             cr.moveTo(s - f, 0);

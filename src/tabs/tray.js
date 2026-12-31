@@ -20,15 +20,17 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Slider from 'resource:///org/gnome/shell/ui/slider.js';
 
+import { TRAY_TILES, TRAY_SHORTCUTS } from '../helpers/config.js';
 import { addPressFeedback } from '../helpers/motion.js';
 import { accentHex, accentRgbStr } from '../helpers/widgets.js';
 
-const NIGHT_LIGHT_SCHEMA = 'org.gnome.settings-daemon.plugins.color';
+const SCREENCAST = 1;   // UIMode.SCREENCAST in the shell's screenshot.js
 const DEV_CAP = 3;
 const HOT = 85;   // meter turns amber past this
 
@@ -44,13 +46,87 @@ function onStyle() {
 
 const TrayFeatures = {
     _renderSystemTab() {
+        if (this._trayEdit) {
+            this._renderTrayEdit();
+            return;
+        }
         let panel = new St.BoxLayout({ style_class: 'notchnux-panel nn-cc', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
-        let ui = { conn: {}, tiles: {}, sliders: {} };
+        // Only what is shown has an entry here; every refresh checks for it.
+        let ui = { conn: null, tiles: {}, shortcuts: {}, sliders: {}, devList: null };
         this._trayUi = ui;
 
-        // ---- Row 1: connectivity + quick tiles ----
-        let top = new St.BoxLayout({ style_class: 'nn-cc-top', x_expand: true });
+        // Sections in the user's order. Two half-width ones in a row share a line.
+        const HALF = ['conn', 'tiles', 'devices', 'system'];
+        let ids = this._traySections().filter(id => id !== 'tiles' || this._config.trayTiles.length > 0);
+        for (let i = 0; i < ids.length; i++) {
+            let paired = HALF.includes(ids[i]) && HALF.includes(ids[i + 1]);
+            let actor = this._traySection(ids[i], ui, paired ? ids[i + 1] : null);
+            if (paired) {
+                let line = new St.BoxLayout({ style_class: 'nn-cc-line', x_expand: true });
+                line.add_child(actor);
+                line.add_child(this._traySection(ids[i + 1], ui, ids[i]));
+                i++;
+                actor = line;
+            }
+            if (actor)
+                panel.add_child(actor);
+        }
+
+        let edit = new St.Button({ style_class: 'nn-cc-edit', can_focus: true, accessible_name: 'Edit Tray',
+            x_align: Clutter.ActorAlign.CENTER });
+        edit.set_child(new St.Icon({ icon_name: 'document-edit-symbolic', icon_size: 13 }));
+        edit.connect('clicked', () => this._setTrayEdit(true));
+        addPressFeedback(edit);
+        panel.add_child(edit);
+
+        this._mount(panel);
+        this._fillTrayDevices();
+        this._syncTrayToggles();
+        this._syncTraySliders();
+        this._updateSystemTabMeters(false);
+    },
+
+    // `partner` is the section sharing the line, if any.
+    _traySection(id, ui, partner) {
+        switch (id) {
+        case 'conn': return this._trayConnections(ui, partner);
+        case 'tiles': return this._trayTileGrid(ui, !!partner);
+        case 'volume': {
+            let row = ui.sliders.volume = this._ccSlider(this._system.volume / 100, v => {
+                if (this._system.isMuted && v > 0)
+                    this._system.setMuted(false);
+                this._system.setVolume(v);
+            }, () => {
+                this._system.setMuted(!this._system.isMuted);
+                this._syncTraySliders();
+            });
+            row.btn.accessible_name = 'Mute';
+            return row.row;
+        }
+        case 'brightness': {
+            let row = ui.sliders.bright = this._ccSlider((this._system.getBrightness() ?? 0) / 100,
+                v => this._system.setBrightness(Math.max(1, v)));
+            row.icon.icon_name = 'display-brightness-symbolic';
+            row.btn.reactive = false;
+            return row.row;
+        }
+        case 'devices': {
+            let card = new St.BoxLayout({ style_class: 'nn-cc-card nn-cc-list nn-cc-devcard', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
+            card.add_child(label('DEVICES', 'nook-card-eyebrow'));
+            ui.devList = new St.BoxLayout({ style_class: 'nn-cc-devlist', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
+            card.add_child(ui.devList);
+            return card;
+        }
+        case 'system': return this._traySystemCard();
+        // Null when there is nothing to mirror.
+        case 'topbar': return this._buildTrayMirror();
+        }
+        return null;
+    },
+
+    _trayConnections(ui, partner) {
         let conn = new St.BoxLayout({ style_class: 'nn-cc-card nn-cc-conn', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
+        ui.conn = {};
         ui.conn.wifi = this._ccRow(conn, 'Wi-Fi', () => {
             let on = !this._system.getWifiInfo().enabled;
             this._system.setWifiEnabled(on);
@@ -62,69 +138,155 @@ const TrayFeatures = {
             ui.conn.bt.update(on, on ? 'Turning on…' : 'Off');
             this._system.setBluetoothRadio(on, () => this._queueTrayCardsRefresh());
         }, () => this._openBluetoothScanOverlay());
-        ui.conn.hotspot = this._ccRow(conn, 'Hotspot', () => this._toggleHotspot());
-        ui.conn.air = this._ccRow(conn, 'Airplane Mode', () => {
+        let ids = this._config.trayShortcuts.filter(id => this._shortcutAvailable(id));
+        if (ids.length > 0)
+            conn.add_child(this._trayShortcutRow(ui, ids, partner));
+        return conn;
+    },
+
+    // The app a shortcut opens, or null when it isn't one or isn't installed.
+    _shortcutApp(id) {
+        for (let app of TRAY_SHORTCUTS.find(s => s.id === id)?.apps ?? []) {
+            if (app === 'browser')
+                app = Gio.AppInfo.get_default_for_type('x-scheme-handler/https', false)?.get_id();
+            let found = app && Shell.AppSystem.get_default().lookup_app(app);
+            if (found)
+                return found;
+        }
+        return null;
+    },
+
+    _shortcutAvailable(id) {
+        return id === 'hotspot' || id === 'air' || !!this._shortcutApp(id);
+    },
+
+    // The icons spread over the card's width, so a row has no empty end.
+    _trayShortcutRow(ui, ids, partner) {
+        const ICON = 34, MIN_GAP = 10, MAX_GAP = 44;
+        let line = this._dashWidth() - 44;   // the dashboard's side padding
+        let card = partner === 'tiles' ? line - 10 - this._tileGridWidth()
+            : partner ? Math.floor((line - 10) / 2) - 20 : line;
+        let room = card - 20;                // the card's own padding
+        let perRow = Math.floor((room + MIN_GAP) / (ICON + MIN_GAP));
+        let across = Math.min(perRow, ids.length);
+        let gap = across > 1 ? Math.min(MAX_GAP, Math.floor((room - across * ICON) / (across - 1))) : 0;
+        let single = ids.length <= perRow;
+        let box = new St.BoxLayout({ style_class: 'nn-cc-shortcuts', orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true, y_expand: true });
+        let row = null;
+        ids.forEach((id, i) => {
+            if (i % perRow === 0) {
+                row = new St.BoxLayout({ style: `spacing: ${gap}px;`, x_expand: true,
+                    y_expand: single, y_align: single ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START });
+                box.add_child(row);
+            }
+            let def = TRAY_SHORTCUTS.find(s => s.id === id);
+            let btn = new St.Button({ style_class: 'nn-cc-circle', can_focus: true, accessible_name: def.label });
+            btn.set_child(new St.Icon({ icon_name: def.icon, icon_size: 16 }));
+            btn.connect('clicked', () => this._onShortcut(id));
+            addPressFeedback(btn, 0.88);
+            this._attachTrayTooltip(btn, def.label);
+            row.add_child(btn);
+            ui.shortcuts[id] = btn;
+        });
+        return box;
+    },
+
+    _onShortcut(id) {
+        if (id === 'hotspot') {
+            this._toggleHotspot();
+        } else if (id === 'air') {
             let on = !this._system.getAirplaneMode();
-            ui.conn.air.update(on, on ? 'On' : 'Off');
+            this._markShortcut('air', on);
             this._system.setAirplaneMode(on, () => this._queueTrayCardsRefresh());
-        });
-        top.add_child(conn);
-
-        let grid = new St.BoxLayout({ style_class: 'nn-cc-grid', orientation: Clutter.Orientation.VERTICAL });
-        let gridRows = [0, 1].map(() => {
-            let r = new St.BoxLayout({ style_class: 'nn-cc-grid-row', y_expand: true });
-            grid.add_child(r);
-            return r;
-        });
-        let dnd = this._notificationSettings();
-        ui.tiles.dnd = this._ccTile(gridRows[0], 'Silence', () => {
-            let silent = dnd.get_boolean('show-banners');
-            dnd.set_boolean('show-banners', !silent);
-            this._syncTrayToggles();
-        });
-        let night = this._nightLightSettings();
-        ui.tiles.night = this._ccTile(gridRows[0], 'Night Light', night ? () => {
-            night.set_boolean('night-light-enabled', !night.get_boolean('night-light-enabled'));
-            this._syncTrayToggles();
-        } : null);
-        ui.tiles.shot = this._ccTile(gridRows[1], 'Screenshot', () => {
+        } else {
             this._collapseImmediately();
-            Main.screenshotUI.open();
+            this._shortcutApp(id)?.activate();
+        }
+    },
+
+    _markShortcut(id, on, enabled = true) {
+        let btn = this._trayUi?.shortcuts?.[id];
+        if (!btn) return;
+        btn.set_style(on ? onStyle() : null);
+        btn.reactive = enabled;
+        btn.opacity = enabled ? 255 : 110;
+    },
+
+    // Width of the buttons when they share a line.
+    _tileGridWidth() {
+        return this._config.trayTiles.length <= 4 ? 232 : 332;
+    },
+
+    _trayTileGrid(ui, paired) {
+        let ids = this._config.trayTiles;
+        let cols = paired ? (ids.length <= 4 ? 2 : 3) : Math.min(5, ids.length);
+        let grid = new St.BoxLayout({ style_class: 'nn-cc-grid', orientation: Clutter.Orientation.VERTICAL, x_expand: !paired });
+        if (paired)
+            grid.width = this._tileGridWidth();
+        let row = null;
+        ids.forEach((id, i) => {
+            if (i % cols === 0) {
+                row = new St.BoxLayout({ style_class: 'nn-cc-grid-row', x_expand: true, y_expand: true });
+                row.layout_manager.homogeneous = true;
+                grid.add_child(row);
+            }
+            let def = TRAY_TILES.find(t => t.id === id);
+            ui.tiles[id] = this._ccTile(row, def.label, this._trayTileAction(id));
         });
-        ui.tiles.shot.update(false, 'Capture', 'accessories-screenshot-symbolic');
-        ui.tiles.lock = this._ccTile(gridRows[1], 'Lock', () => {
+        return grid;
+    },
+
+    // What pressing a button does, or null when this computer can't do it.
+    _trayTileAction(id) {
+        let away = fn => () => {
             this._collapseImmediately();
-            Main.screenShield.lock(true);
+            fn();
+        };
+        let toggle = fn => () => {
+            fn();
+            this._syncTrayToggles();
+        };
+        switch (id) {
+        case 'night': return this._night.available ? toggle(() => this._night.toggle()) : null;
+        case 'dark': return toggle(() => this._toggleDarkStyle());
+        case 'dnd': return toggle(() => {
+            let dnd = this._notificationSettings();
+            dnd.set_boolean('show-banners', !dnd.get_boolean('show-banners'));
         });
-        ui.tiles.lock.update(false, 'Screen', 'system-lock-screen-symbolic');
-        top.add_child(grid);
-        panel.add_child(top);
-
-        // ---- Row 2: sliders ----
-        let sliders = new St.BoxLayout({ style_class: 'nn-cc-sliders', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
-        ui.sliders.volume = this._ccSlider(sliders, this._system.volume / 100, v => {
-            if (this._system.isMuted && v > 0)
-                this._system.setMuted(false);
-            this._system.setVolume(v);
-        }, () => {
-            this._system.setMuted(!this._system.isMuted);
-            this._syncTraySliders();
+        case 'awake': return toggle(() => this._setKeepAwake(!this._keepAwakeOn));
+        case 'focus': return toggle(() => {
+            if (this._prod.focusActive) this._prod.resetFocus();
+            else this._prod.startFocus();
         });
-        ui.sliders.volume.btn.accessible_name = 'Mute';
-        ui.sliders.bright = this._ccSlider(sliders, (this._system.getBrightness() ?? 0) / 100,
-            v => this._system.setBrightness(Math.max(1, v)));
-        ui.sliders.bright.icon.icon_name = 'display-brightness-symbolic';
-        ui.sliders.bright.btn.reactive = false;
-        panel.add_child(sliders);
+        case 'shot': return away(() => Main.screenshotUI.open());
+        case 'record': return away(() => Main.screenshotUI.open(SCREENCAST));
+        case 'lock': return away(() => Main.screenShield.lock(true));
+        case 'settings': return away(() => Shell.AppSystem.get_default().lookup_app('org.gnome.Settings.desktop')?.activate());
+        }
+        return null;
+    },
 
-        // ---- Row 3: devices + system ----
-        let lower = new St.BoxLayout({ style_class: 'nn-cc-lower', x_expand: true });
-        let devCard = new St.BoxLayout({ style_class: 'nn-cc-card nn-cc-list nn-cc-devcard', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
-        devCard.add_child(label('DEVICES', 'nook-card-eyebrow'));
-        ui.devList = new St.BoxLayout({ style_class: 'nn-cc-devlist', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
-        devCard.add_child(ui.devList);
-        lower.add_child(devCard);
+    // Whether a button is on, and the line under its name.
+    _trayTileState(id) {
+        let onOff = (on, icon) => [on, on ? 'On' : 'Off', icon];
+        switch (id) {
+        case 'night': return this._night.available ? [this._night.on, this._night.text] : [false, 'Unavailable'];
+        case 'dark': return onOff(this._interfaceSettings().get_string('color-scheme') === 'prefer-dark');
+        case 'dnd': {
+            let silent = !this._notificationSettings().get_boolean('show-banners');
+            return onOff(silent, silent ? 'notifications-disabled-symbolic' : 'preferences-system-notifications-symbolic');
+        }
+        case 'awake': return onOff(this._keepAwakeOn);
+        case 'focus': return this._prod.focusActive ? [true, 'Stop'] : [false, 'Start'];
+        case 'shot': return [false, 'Capture'];
+        case 'record': return [false, 'Screen'];
+        case 'lock': return [false, 'Screen'];
+        default: return [false, 'Open'];
+        }
+    },
 
+    _traySystemCard() {
         let sysCard = new St.BoxLayout({ style_class: 'nn-cc-card nn-cc-list', orientation: Clutter.Orientation.VERTICAL, x_expand: true });
         sysCard.add_child(label('SYSTEM', 'nook-card-eyebrow'));
         this._trayMeters = {
@@ -142,21 +304,7 @@ const TrayFeatures = {
         net.add_child(up);
         sysCard.add_child(net);
         this._trayMeters.net = { down, up };
-        lower.add_child(sysCard);
-        panel.add_child(lower);
-
-        // ---- Row 4: mirrored top-bar indicators ----
-        if (this._config.isFeatureEnabled('mirrorTray')) {
-            let tray = this._buildTrayMirror();
-            if (tray)
-                panel.add_child(tray);
-        }
-
-        this._mount(panel);
-        this._fillTrayDevices();
-        this._syncTrayToggles();
-        this._syncTraySliders();
-        this._updateSystemTabMeters(false);
+        return sysCard;
     },
 
     // One connectivity row: a round toggle, then a name + state that opens a
@@ -238,7 +386,7 @@ const TrayFeatures = {
 
     // A Control Center pill slider: GNOME's own Slider (drag, scroll and
     // keyboard for free) themed thick, with its icon inside on the left.
-    _ccSlider(parent, value, onChange, onIcon = null) {
+    _ccSlider(value, onChange, onIcon = null) {
         let row = new St.BoxLayout({ style_class: 'nn-cc-slider-row', x_expand: true });
         // Fixed layout: the slider is bound to the stack's size and the icon
         // button sits at a fixed inset (BinLayout ignores child alignment here).
@@ -256,7 +404,6 @@ const TrayFeatures = {
         row.add_child(stack);
         let val = label('', 'nn-cc-slider-val');
         row.add_child(val);
-        parent.add_child(row);
 
         let item = { row, slider, icon, btn, val, dragging: false, syncing: false };
         slider.connect('drag-begin', () => { item.dragging = true; });
@@ -315,31 +462,39 @@ const TrayFeatures = {
     },
 
     _updateSystemTabMeters(animate = true) {
-        if (this._destroyed || !this._trayMeters) return;
+        if (this._destroyed) return;
+        this._syncTraySliders();
         let m = this._trayMeters;
+        if (!m) return;
         this._setMeter(m.cpu, this._system.getCpuUsage(), animate);
         this._setMeter(m.ram, this._system.getRamUsage(), animate);
         this._setMeter(m.disk, this._system.getDiskUsage(), animate);
         m.net.down.set_text(this._system.getNetDownLabel());
         m.net.up.set_text(this._system.getNetUpLabel());
-        this._syncTraySliders();
     },
 
-    _nightLightSettings() {
-        if (this._nightLight === undefined) {
-            let src = Gio.SettingsSchemaSource.get_default();
-            this._nightLight = src?.lookup(NIGHT_LIGHT_SCHEMA, true)
-                ? Gio.Settings.new(NIGHT_LIGHT_SCHEMA) : null;
+    _interfaceSettings() {
+        this._interface ??= Gio.Settings.new('org.gnome.desktop.interface');
+        return this._interface;
+    },
+
+    // Press the system's own Dark Style switch, so whatever the distro does
+    // with it happens too (Ubuntu also swaps the Yaru GTK and icon themes).
+    _toggleDarkStyle() {
+        let toggle = Main.panel.statusArea.quickSettings?._darkMode?.quickSettingsItems?.[0];
+        if (toggle) {
+            toggle.emit('clicked', Clutter.BUTTON_PRIMARY);
+            return;
         }
-        return this._nightLight;
+        let s = this._interfaceSettings();
+        s.set_string('color-scheme', s.get_string('color-scheme') === 'prefer-dark' ? 'default' : 'prefer-dark');
     },
 
     _toggleHotspot() {
         let info = this._system.getWifiInfo();
         if (!info.enabled)
             return;
-        let ui = this._trayUi;
-        ui?.conn.hotspot.update(!info.hotspot, info.hotspot ? 'Stopping…' : 'Starting…');
+        this._markShortcut('hotspot', !info.hotspot);
         this._system.setHotspotEnabled(!info.hotspot, (ok, detail) => {
             if (ok && detail && detail.ssid)
                 this._notifyTransient('Hotspot is on',
@@ -358,8 +513,13 @@ const TrayFeatures = {
     _syncTrayToggles() {
         let ui = this._trayUi;
         if (!ui) return;
-        let wifi = this._system.getWifiInfo();
+        for (let [id, tile] of Object.entries(ui.tiles)) {
+            let [on, sub, icon] = this._trayTileState(id);
+            tile.update(on, sub, icon ?? TRAY_TILES.find(t => t.id === id).icon);
+        }
         let c = ui.conn;
+        if (!c) return;
+        let wifi = this._system.getWifiInfo();
         c.wifi.setEnabled(wifi.available);
         c.wifi.update(wifi.enabled && !wifi.hotspot,
             !wifi.available ? 'Unavailable' : !wifi.enabled ? 'Off'
@@ -373,29 +533,22 @@ const TrayFeatures = {
                 : connected.length ? `${connected.length} connected` : 'On',
             btOn ? 'bluetooth-active-symbolic' : 'bluetooth-disabled-symbolic');
 
-        c.hotspot.setEnabled(wifi.available && wifi.enabled);
-        c.hotspot.update(wifi.hotspot, wifi.hotspot ? 'Sharing' : 'Off', 'network-wireless-hotspot-symbolic');
-
-        let air = this._system.getAirplaneMode();
-        c.air.update(air, air ? 'On' : 'Off', 'airplane-mode-symbolic');
-
-        let silent = !this._notificationSettings().get_boolean('show-banners');
-        ui.tiles.dnd.update(silent, silent ? 'On' : 'Off',
-            silent ? 'notifications-disabled-symbolic' : 'preferences-system-notifications-symbolic');
-        let night = this._nightLightSettings();
-        let nightOn = !!night?.get_boolean('night-light-enabled');
-        ui.tiles.night.update(nightOn, night ? (nightOn ? 'On' : 'Off') : 'Unavailable', 'night-light-symbolic');
+        this._markShortcut('hotspot', wifi.hotspot, wifi.available && wifi.enabled);
+        this._markShortcut('air', this._system.getAirplaneMode());
     },
 
     _syncTraySliders() {
         let s = this._trayUi?.sliders;
         if (!s) return;
-        let muted = this._system.isMuted;
-        let vol = this._system.volume;
-        s.volume.set(muted ? 0 : vol);
-        s.volume.icon.icon_name = muted || vol === 0 ? 'audio-volume-muted-symbolic'
-            : vol < 34 ? 'audio-volume-low-symbolic'
-            : vol < 67 ? 'audio-volume-medium-symbolic' : 'audio-volume-high-symbolic';
+        if (s.volume) {
+            let muted = this._system.isMuted;
+            let vol = this._system.volume;
+            s.volume.set(muted ? 0 : vol);
+            s.volume.icon.icon_name = muted || vol === 0 ? 'audio-volume-muted-symbolic'
+                : vol < 34 ? 'audio-volume-low-symbolic'
+                : vol < 67 ? 'audio-volume-medium-symbolic' : 'audio-volume-high-symbolic';
+        }
+        if (!s.bright) return;
         let b = this._system.getBrightness();
         s.bright.row.visible = b !== null;
         if (b !== null)
@@ -405,7 +558,7 @@ const TrayFeatures = {
     // (Re)build the DEVICES list from the current snapshots. Cheap: a few rows.
     _fillTrayDevices() {
         let ui = this._trayUi;
-        if (!ui) return;
+        if (!ui?.devList) return;
         let bat = this._system.getBatteryInfo();
         let level = Math.max(0, Math.min(100, Math.round((bat.percentage ?? 100) / 10) * 10));
         let batIcon = `battery-level-${level}${bat.isCharging ? (level === 100 ? '-charged' : '-charging') : ''}-symbolic`;
